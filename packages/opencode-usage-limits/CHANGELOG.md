@@ -1,5 +1,11 @@
 # @mynameistito/opencode-usage-limits
 
+## 1.3.11
+
+### Patch Changes
+
+- 19395e7: Upgrade the Effect runtime to 4.2.0.
+
 ## 1.3.10
 
 ### Patch Changes
