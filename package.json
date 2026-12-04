@@ -75,7 +75,7 @@
     "@effect/platform-node": "4.2.0",
     "@opencode/plugin": "2.2.5",
     "@opentui/core": "0.7.0",
-    "@opentui/solid": "0.7.0",
+    "@opentui/solid": "0.9.9",
     "@typescript/native": "npm:typescript@^7.0.2",
     "effect": "4.2.0",
     "solid-js": "1.9.17",
