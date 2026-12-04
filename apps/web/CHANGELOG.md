@@ -1,5 +1,11 @@
 # @mynameistito/opencode-plugins-docs
 
+## 0.0.15
+
+### Patch Changes
+
+- 19395e7: Deploy the documentation site with Alchemy beta.88 and Effect 4.2.
+
 ## 0.0.14
 
 ### Patch Changes
