@@ -60,15 +60,14 @@
     "@opentelemetry/sdk-trace-base>@opentelemetry/core": "2.8.0",
     "@opentelemetry/sdk-trace-node>@opentelemetry/core": "2.8.0",
     "@opentui/solid>@babel/core": "7.29.7",
-    "@oxc-resolver/binding-wasm32-wasi>@emnapi/core": "1.11.3",
-    "@oxc-resolver/binding-wasm32-wasi>@emnapi/runtime": "1.11.3",
     "@prisma/dev>@hono/node-server": "1.19.15",
     "@prisma/dev>hono": "4.13.8",
     "@prisma/dev>valibot": "1.4.2",
     "@scalar/json-magic>undici": "7.29.1",
     "@vercel/routing-utils>path-to-regexp": "6.3.0",
     "chevrotain>lodash": "4.18.1",
-    "chevrotain>lodash-es": "4.18.1"
+    "chevrotain>lodash-es": "4.18.1",
+    "knip>oxc-resolver": "11.24.2"
   },
   "packageManager": "bun@1.4.2",
   "catalog": {
