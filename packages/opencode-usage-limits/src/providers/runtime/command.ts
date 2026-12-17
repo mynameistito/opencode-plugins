@@ -108,8 +108,8 @@ const execute = (
           ? Effect.succeed(Buffer.concat(stdout).toString("utf-8").trim())
           : Effect.fail(
               new ProviderCommandError({
-                cause: "command",
                 exitCode,
+                cause: "command",
                 operation: COMMAND_OPERATION,
                 providerID: input.providerID,
               })

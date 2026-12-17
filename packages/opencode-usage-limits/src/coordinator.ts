@@ -209,8 +209,8 @@ export const usageCoordinator = (
       const providerIDs = new Set(providers.map(([id]) => id));
       clearDisabledProviderStates(providerIDs, lastStates, lastSuccess);
       yield* safePublish(dependencies, {
-        diagnostics: configDiagnostic ? [configDiagnostic] : [],
         lastRefreshAt,
+        diagnostics: configDiagnostic ? [configDiagnostic] : [],
         providerDisplays: providerDisplaysFor(providers),
         showErrors: config.showErrors,
         states: providers.map(([id, provider]) => {
@@ -273,9 +273,9 @@ export const usageCoordinator = (
                   lastSuccess.set(id, result.data);
 
                   return {
-                    data: result.data,
                     id,
                     label,
+                    data: result.data,
                     stale: false,
                     status: "ready",
                   };
@@ -284,9 +284,9 @@ export const usageCoordinator = (
                 const previous = lastSuccess.get(id);
 
                 const state: ProviderState = {
-                  errorKind: errorKind(result.error),
                   id,
                   label,
+                  errorKind: errorKind(result.error),
                   message: errorMessage(result.error),
                   status: "error",
                 };

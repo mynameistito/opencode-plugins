@@ -311,6 +311,7 @@ const fetchZaiCodingPlanUsageEffect = (
     const rawKey = Redacted.value(apiKey);
 
     const payload = yield* http.requestJson({
+      timeoutMs,
       headers: {
         "Accept-Language": "en-US,en",
         Authorization: scheme === "bearer" ? `Bearer ${rawKey}` : rawKey,
@@ -318,7 +319,6 @@ const fetchZaiCodingPlanUsageEffect = (
       },
       method: "GET",
       providerID: "zai",
-      timeoutMs,
       url: ZAI_QUOTA_URL,
     });
 

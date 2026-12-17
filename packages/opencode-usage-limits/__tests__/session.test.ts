@@ -14,8 +14,8 @@ import {
 } from "@/usage.ts";
 
 const window = (label: string, usedPercent = 25): UsageWindow => ({
-  kind: label === "weekly" ? "weekly" : "rolling",
   label,
+  kind: label === "weekly" ? "weekly" : "rolling",
   quota: percentageQuota(Result.getOrThrow(parseUsagePercentage(usedPercent))),
   resetsAt: new Date("2026-06-23T12:00:00.000Z"),
 });

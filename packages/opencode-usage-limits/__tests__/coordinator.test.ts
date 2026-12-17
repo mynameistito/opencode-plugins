@@ -31,8 +31,8 @@ const config: ResolvedUsageLimitsConfig = {
 };
 
 const usage = <ID extends ProviderID>(id: ID): ProviderUsage<ID> => ({
-  capturedAt: new Date("2026-08-14T12:00:00.000Z"),
   id,
+  capturedAt: new Date("2026-08-14T12:00:00.000Z"),
   label: id,
   windows: [],
 });
@@ -54,6 +54,9 @@ const dependencies = (
 
   return {
     auths,
+    fetches,
+    sleeps,
+    snapshots,
     dependencies: {
       fetchProvider: <ID extends ProviderID>(
         id: ID,
@@ -80,9 +83,6 @@ const dependencies = (
           yield* Deferred.await(deferred).pipe(Effect.asVoid);
         }),
     },
-    fetches,
-    sleeps,
-    snapshots,
   };
 };
 

@@ -347,13 +347,13 @@ const fetchSyntheticUsageEffect = (
     }
 
     const payload = yield* http.requestJson({
+      timeoutMs,
       headers: {
         Accept: "application/json",
         Authorization: `Bearer ${Redacted.value(apiKey)}`,
       },
       method: "GET",
       providerID: "synthetic",
-      timeoutMs,
       url: `${baseUrl}/v2/quotas`,
     });
 

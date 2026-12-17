@@ -75,8 +75,8 @@ const config = (
 });
 
 const usage = <ID extends ProviderID>(id: ID): ProviderUsage<ID> => ({
-  capturedAt: NOW,
   id,
+  capturedAt: NOW,
   label: "Codex Work",
   windows: [
     {
@@ -153,13 +153,13 @@ const createHarness = (
   };
 
   const partialApi: UsageLimitsContext = {
+    theme,
     data: {
       session: {
         get: () => ({ model: { providerID: currentSessionModelProviderID } }),
         message: { list: () => [{ providerID: sessionProviderID }] },
       },
     },
-    theme,
     ui: {
       slot: (claim) => {
         registered = { ...registered, [claim.append]: claim.render };
@@ -173,18 +173,18 @@ const createHarness = (
 
   return {
     context: partialApi,
-    dependencies,
-    fetches,
     getDispose: () => dispose,
     getRegistered: () => registered,
     getSlotDisposals: () => slotDisposals,
-    scheduled,
     setDispose: (cleanup: () => void) => {
       dispose = cleanup;
     },
     setSessionModelProviderID: (providerID: string) => {
       currentSessionModelProviderID = providerID;
     },
+    dependencies,
+    fetches,
+    scheduled,
     state,
   };
 };

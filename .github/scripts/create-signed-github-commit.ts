@@ -166,9 +166,9 @@ if (!baseCommit.tree?.sha) {
 
 const treeEntries = await Promise.all(
   changedFiles.map(async (path) => ({
+    path,
     content: await readFile(path, "utf-8"),
     mode: "100644" as const,
-    path,
     type: "blob" as const,
   }))
 );

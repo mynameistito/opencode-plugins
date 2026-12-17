@@ -266,9 +266,9 @@ const fetchCommandCodeUsageEffect = (
 
     const whoami = yield* http.requestJson({
       headers,
+      timeoutMs,
       method: "GET",
       providerID: PROVIDER_ID,
-      timeoutMs,
       url: commandCodeUrl(baseUrl, WHOAMI_PATH, { limits: "1" }),
     });
 
@@ -280,9 +280,9 @@ const fetchCommandCodeUsageEffect = (
 
     const payload = yield* http.requestJson({
       headers,
+      timeoutMs,
       method: "GET",
       providerID: PROVIDER_ID,
-      timeoutMs,
       url: commandCodeUrl(baseUrl, CREDITS_PATH, { orgId: identity.orgId }),
     });
 
@@ -293,9 +293,9 @@ const fetchCommandCodeUsageEffect = (
     const summary = yield* http
       .requestJson({
         headers,
+        timeoutMs,
         method: "GET",
         providerID: PROVIDER_ID,
-        timeoutMs,
         url: commandCodeUrl(baseUrl, SUMMARY_PATH, {
           orgId: identity.orgId,
         }),

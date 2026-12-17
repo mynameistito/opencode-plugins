@@ -59,6 +59,7 @@ describe("force submit", () => {
     const dispatched: string[] = [];
 
     const context = {
+      theme,
       data: {
         on: () => () => {},
         session: { status: () => "idle" as const },
@@ -68,7 +69,6 @@ describe("force submit", () => {
         layer: (layer: () => KeymapLayer) => layers.push(layer),
       },
       options: {},
-      theme,
       ui: {
         slot: (claim: SlotClaim) => {
           claims.push(claim);

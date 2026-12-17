@@ -30,9 +30,9 @@ const executeCommand = (args: readonly string[], timeoutMs = 1000) =>
 
       return yield* commands.execute({
         args,
+        timeoutMs,
         command: process.execPath,
         providerID: "qwen",
-        timeoutMs,
       });
     }).pipe(Effect.provide(ProviderCommandExecutorLive))
   );

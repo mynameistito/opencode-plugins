@@ -66,8 +66,8 @@ describe("ZAI provider", () => {
         data: {
           limits: [
             {
-              currentValue: 4440,
               nextResetTime,
+              currentValue: 4440,
               percentage: 44.4,
               type: "TOKENS_LIMIT",
             },

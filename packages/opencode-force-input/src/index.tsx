@@ -64,8 +64,8 @@ export const registerForceSubmitLayer = (keymap: ForceSubmitKeymap): void => {
     bindings: FORCE_SUBMIT_COMMANDS.map(({ id }) => id),
     commands: FORCE_SUBMIT_COMMANDS.map(({ bind, id }) => ({
       bind,
-      group: "Prompt",
       id,
+      group: "Prompt",
       run: () => forceSubmit(keymap.dispatch),
       title: "Force submit prompt",
     })),
