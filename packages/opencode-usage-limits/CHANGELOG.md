@@ -1,5 +1,13 @@
 # @mynameistito/opencode-usage-limits
 
+## 1.3.11
+
+### Patch Changes
+
+- e94273b: Update the OpenCode plugin SDK to 2.6.3 and Effect to 4.2.1.
+- 19395e7: Upgrade the Effect runtime to 4.2.0.
+- a7e7638: Read Codex subscription usage through the active OpenCode V2 connection without exporting credentials to the TUI.
+
 ## 1.3.10
 
 ### Patch Changes

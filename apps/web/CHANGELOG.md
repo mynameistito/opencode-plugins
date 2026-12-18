@@ -1,5 +1,13 @@
 # @mynameistito/opencode-plugins-docs
 
+## 0.0.15
+
+### Patch Changes
+
+- e94273b: Update the documentation site to Blume 2.3.0 and Effect 4.2.1.
+- a7e7638: Document server and TUI installation for active OpenAI connections.
+- 19395e7: Deploy the documentation site with Alchemy beta.88 and Effect 4.2.
+
 ## 0.0.14
 
 ### Patch Changes
