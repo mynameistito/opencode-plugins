@@ -6,12 +6,12 @@ sidebar:
   order: 1
 ---
 
-OpenCode is at its best when the terminal stays out of the way. These plugins add two focused pieces of feedback to the v2 TUI without changing your models, prompts, or server configuration:
+OpenCode is at its best when the terminal stays out of the way. These plugins add two focused pieces of feedback to the v2 TUI without changing your models or prompts:
 
 - **Force Input** gives `Ctrl+Enter` one reliable meaning: interrupt the active run and submit the prompt.
 - **Usage Limits** keeps provider quotas visible in the sidebar and prompt footer.
 
-Both packages are published to npm and installed through the OpenCode CLI. They are TUI plugins, not server plugins.
+Force Input runs in the TUI. Usage Limits also runs on the server to read the active OpenAI connection.
 
 <CardGroup cols={2}>
   <Card title="Force Input" href="/force-input" icon="keyboard">
@@ -29,10 +29,9 @@ Both packages are published to npm and installed through the OpenCode CLI. They 
 
 ```powershell
 opencode2 plugin add "@mynameistito/opencode-force-input@latest" -g
-opencode2 plugin add "@mynameistito/opencode-usage-limits@latest" -g
 ```
 
-Restart OpenCode after changing TUI plugin configuration. Verify the installed entries with:
+Add `@mynameistito/opencode-usage-limits` to the `plugins` array in `~/.config/opencode/opencode.jsonc` or your existing `opencode.json`. Remove the old Usage Limits entry from `cli.json` and restart OpenCode. This loads both the server and TUI entrypoints. Verify the installed entries with:
 
 ```powershell
 opencode2 plugin list
@@ -43,7 +42,7 @@ opencode2 plugin list
 | Plugin | Package | Entrypoint | Configuration |
 | --- | --- | --- | --- |
 | Force Input | `@mynameistito/opencode-force-input` | `/tui` | `~/.config/opencode/cli.json` |
-| Usage Limits | `@mynameistito/opencode-usage-limits` | `/tui` | `~/.config/opencode/usage-limits.jsonc` |
+| Usage Limits | `@mynameistito/opencode-usage-limits` | root and `/tui` | `~/.config/opencode/opencode.jsonc` and `usage-limits.jsonc` |
 
 ## Project links
 

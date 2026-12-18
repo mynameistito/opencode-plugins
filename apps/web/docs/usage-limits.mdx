@@ -16,11 +16,9 @@ Usage Limits reads provider quota APIs and authenticated local CLIs, normalizes 
 
 ## Install
 
-```powershell
-opencode2 plugin add "@mynameistito/opencode-usage-limits@latest" -g
-```
+Add `@mynameistito/opencode-usage-limits` to the `plugins` array in `~/.config/opencode/opencode.jsonc` or your existing `opencode.json`. Remove the old Usage Limits entry from `cli.json` and restart OpenCode. This loads both the server and TUI entrypoints.
 
-The package contains a TUI entrypoint and a published JSON schema:
+The package exports the server plugin at its root and includes these subpaths.
 
 - `@mynameistito/opencode-usage-limits/tui`
 - `@mynameistito/opencode-usage-limits/schema`
@@ -343,7 +341,7 @@ OpenCode-discovered credentials are sent only to the exact official `https://ope
 
 ### OpenAI
 
-ChatGPT/OpenAI rolling windows, daily, weekly, or monthly. Credentials come from OpenCode `openai` auth, then the Codex auth file. See the [OpenAI documentation](https://developers.openai.com/codex).
+ChatGPT/OpenAI rolling windows, daily, weekly, or monthly. The server checks the active OpenCode v2 OpenAI OAuth connection and returns only quota data to the TUI. No credential file is required. Without a usable connection, the plugin checks legacy OpenCode auth and then Codex credentials. Custom endpoints require explicit credentials. See the [OpenAI documentation](https://developers.openai.com/codex).
 
 ### OpenCode GO
 

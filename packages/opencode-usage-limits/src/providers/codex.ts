@@ -12,6 +12,7 @@ import { isJsonNumber, isJsonString } from "@/providers/json.ts";
 import { ProviderEnvironment } from "@/providers/runtime/environment.ts";
 import { ProviderFileSystem } from "@/providers/runtime/filesystem.ts";
 import { ProviderHttpClient } from "@/providers/runtime/http.ts";
+import type { ProviderHttp } from "@/providers/runtime/http.ts";
 import { ProviderRuntimeLive } from "@/providers/runtime/index.ts";
 import type {
   OpenCodeAuth,
@@ -30,7 +31,7 @@ import { isRecord } from "@/utils.ts";
 import { resolveHttpsBaseUrl } from "@/utils/url.ts";
 
 /** Default ChatGPT backend base URL used for Codex usage requests. */
-const DEFAULT_CODEX_BASE_URL = "https://chatgpt.com/backend-api";
+export const DEFAULT_CODEX_BASE_URL = "https://chatgpt.com/backend-api";
 
 interface CodexRateLimitWindow {
   readonly used_percent?: number;
@@ -90,7 +91,7 @@ const parseCodexWindow = (window: JsonObject): CodexRateLimitWindow | null => {
   };
 };
 
-const parseCodexPayload = (value: JsonObject): CodexPayload => {
+export const parseCodexPayload = (value: JsonObject): CodexPayload => {
   const rateLimit = isRecord(value.rate_limit) ? value.rate_limit : undefined;
 
   return {
@@ -284,6 +285,28 @@ type CodexUsageRequest = (
   credentials: CodexCredentials
 ) => Effect.Effect<JsonValue, ProviderError>;
 
+export type ConnectedCodexUsage = (
+  timeoutMs: number
+) => Effect.Effect<JsonObject | null, ProviderError>;
+
+export const requestCodexUsageJson = (
+  http: ProviderHttp,
+  baseUrl: string,
+  timeoutMs: number,
+  credentials: CodexCredentials
+) =>
+  http.requestJson({
+    timeoutMs,
+    headers: {
+      Authorization: `Bearer ${Redacted.value(credentials.access)}`,
+      "ChatGPT-Account-Id": Redacted.value(credentials.accountId),
+      "User-Agent": "opencode-usage-limits",
+    },
+    method: "GET",
+    providerID: "codex",
+    url: `${baseUrl}/wham/usage`,
+  });
+
 const requestCodexUsage = (
   requestUsage: CodexUsageRequest,
   credentials: CodexCredentials,
@@ -333,10 +356,11 @@ const requestCodexUsage = (
  * @returns Normalized Codex usage data.
  * @throws {Error} When credentials are missing or the provider response is invalid.
  */
-const fetchCodexUsageEffect = (
+export const fetchCodexUsageEffect = (
   config: CodexProviderConfig | undefined,
   openCodeAuth: OpenCodeAuth,
-  timeoutMs: number
+  timeoutMs: number,
+  connectedUsage?: ConnectedCodexUsage
 ): ReturnType<ProviderDefinition<"codex">["fetch"]> =>
   Effect.gen(function* runFetchCodexUsage() {
     const environment = yield* ProviderEnvironment;
@@ -347,52 +371,49 @@ const fetchCodexUsageEffect = (
       DEFAULT_CODEX_BASE_URL
     );
 
-    const isOfficialHost = new URL(baseUrl).hostname === "chatgpt.com";
-    const openCodeAccess = environment.credential(openCodeAuth.openai?.access);
+    const connectedPayload =
+      baseUrl === DEFAULT_CODEX_BASE_URL && connectedUsage
+        ? yield* connectedUsage(timeoutMs)
+        : null;
 
-    const openCodeAccountId = environment.credential(
-      openCodeAuth.openai?.accountId
-    );
+    const payload =
+      connectedPayload ??
+      (yield* Effect.gen(function* requestWithFileAuth() {
+        const isOfficialHost = baseUrl === DEFAULT_CODEX_BASE_URL;
 
-    const configuredAccess = environment.resolveCredential(config?.apiKey);
+        const openCodeAccess = environment.credential(
+          openCodeAuth.openai?.access
+        );
 
-    const credentials = yield* loadCodexCredentials(
-      config,
-      isOfficialHost,
-      openCodeAccess,
-      openCodeAccountId,
-      configuredAccess
-    );
+        const openCodeAccountId = environment.credential(
+          openCodeAuth.openai?.accountId
+        );
 
-    const canFallbackToCodexAuth =
-      isOfficialHost &&
-      openCodeAccess !== undefined &&
-      openCodeAccountId !== undefined;
+        const configuredAccess = environment.resolveCredential(config?.apiKey);
 
-    const requestUsage = (currentCredentials: CodexCredentials) =>
-      http.requestJson({
-        timeoutMs,
-        headers: {
-          Authorization: `Bearer ${Redacted.value(currentCredentials.access)}`,
-          "ChatGPT-Account-Id": Redacted.value(currentCredentials.accountId),
-          "User-Agent": "opencode-usage-limits",
-        },
-        method: "GET",
-        providerID: "codex",
-        url: `${baseUrl}/wham/usage`,
-      });
+        const credentials = yield* loadCodexCredentials(
+          config,
+          isOfficialHost,
+          openCodeAccess,
+          openCodeAccountId,
+          configuredAccess
+        );
 
-    const payload = yield* requestCodexUsage(
-      requestUsage,
-      credentials,
-      loadCodexFallbackCredentials(
-        config,
-        isOfficialHost,
-        openCodeAccountId,
-        configuredAccess
-      ),
-      canFallbackToCodexAuth
-    );
+        return yield* requestCodexUsage(
+          (currentCredentials) =>
+            requestCodexUsageJson(http, baseUrl, timeoutMs, currentCredentials),
+          credentials,
+          loadCodexFallbackCredentials(
+            config,
+            isOfficialHost,
+            openCodeAccountId,
+            configuredAccess
+          ),
+          isOfficialHost &&
+            openCodeAccess !== undefined &&
+            openCodeAccountId !== undefined
+        );
+      }));
 
     const parsedPayload = isRecord(payload) ? parseCodexPayload(payload) : null;
 
