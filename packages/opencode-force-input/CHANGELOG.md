@@ -1,5 +1,11 @@
 # @mynameistito/opencode-force-input
 
+## 1.1.22
+
+### Patch Changes
+
+- e94273b: Update the OpenCode plugin SDK to 2.6.3 while retaining the existing OpenTUI peer versions.
+
 ## 1.1.21
 
 ### Patch Changes
