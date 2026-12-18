@@ -373,6 +373,7 @@ const fetchMiniMaxTokenPlanUsageEffect = (
     }
 
     const payload = yield* http.requestJson({
+      timeoutMs,
       headers: {
         Accept: "application/json",
         Authorization: `Bearer ${Redacted.value(apiKey)}`,
@@ -380,7 +381,6 @@ const fetchMiniMaxTokenPlanUsageEffect = (
       },
       method: "GET",
       providerID: "minimax",
-      timeoutMs,
       url: `${baseUrl}${MINIMAX_TOKEN_PLAN_PATH}`,
     });
 
@@ -434,9 +434,9 @@ const fetchMiniMaxTokenPlanUsageEffect = (
 
     return {
       capturedAt,
+      windows,
       id: "minimax",
       label: config?.label ?? "MiniMax",
-      windows,
     };
   });
 

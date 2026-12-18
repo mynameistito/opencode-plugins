@@ -81,11 +81,11 @@ describe("format helpers", () => {
     );
 
     expect(
-      windowMainText(usageWindow({ label: "spend", quota, resetsAt: null }))
+      windowMainText(usageWindow({ quota, label: "spend", resetsAt: null }))
     ).toBe("spend: $25.50 / $100.00 used");
     expect(
       bottomWindowMainText(
-        usageWindow({ label: "spend", quota, resetsAt: null })
+        usageWindow({ quota, label: "spend", resetsAt: null })
       )
     ).toBe("spend $25.50 / $100.00 used");
   });

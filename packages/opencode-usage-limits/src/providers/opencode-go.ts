@@ -156,13 +156,13 @@ const fetchOpenCodeGoUsageEffect = (
     }
 
     const payload = yield* http.requestJson({
+      timeoutMs,
       headers: {
         Accept: "application/json",
         Authorization: `Bearer ${Redacted.value(apiKey)}`,
       },
       method: "GET",
       providerID: PROVIDER_ID,
-      timeoutMs,
       url: `${baseUrl}/usage`,
     });
 

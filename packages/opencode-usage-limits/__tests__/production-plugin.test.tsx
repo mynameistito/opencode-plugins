@@ -55,13 +55,13 @@ describe("production plugin dependencies", () => {
     const claims: string[] = [];
 
     const context: UsageLimitsContext = {
+      theme,
       data: {
         session: {
           get: () => {},
           message: { list: () => [] },
         },
       },
-      theme,
       ui: {
         slot: (claim) => {
           claims.push(claim.append);

@@ -69,9 +69,9 @@ describe("Synthetic provider", () => {
     const fetchMock = installFetchMock(
       Response.json({
         rollingFiveHourLimit: {
+          nextTickAt,
           limited: false,
           max: 100,
-          nextTickAt,
           remaining: 40,
           tickPercent: 0.6,
         },
@@ -181,8 +181,8 @@ describe("Synthetic provider", () => {
     installFetchMock(
       Response.json({
         subscription: {
-          limit: 200,
           renewsAt,
+          limit: 200,
           requests: 50,
         },
       })
@@ -208,15 +208,15 @@ describe("Synthetic provider", () => {
     installFetchMock(
       Response.json({
         rollingFiveHourLimit: {
+          nextTickAt,
           limited: false,
           max: 200,
-          nextTickAt,
           remaining: 100,
           tickPercent: 0.05,
         },
         subscription: {
-          limit: 100,
           renewsAt,
+          limit: 100,
           requests: 50,
         },
         weeklyTokenLimit: {
@@ -249,9 +249,9 @@ describe("Synthetic provider", () => {
     installFetchMock(
       Response.json({
         rollingFiveHourLimit: {
+          nextTickAt,
           limited: true,
           max: 80,
-          nextTickAt,
           remaining: 10,
           tickPercent: 0.875,
         },
@@ -286,9 +286,9 @@ describe("Synthetic provider", () => {
     const fetchMock = installFetchMock(
       Response.json({
         rollingFiveHourLimit: {
+          nextTickAt,
           limited: false,
           max: 50,
-          nextTickAt,
           remaining: 50,
           tickPercent: 0,
         },
@@ -405,9 +405,9 @@ describe("Synthetic provider", () => {
       installFetchMock(
         Response.json({
           rollingFiveHourLimit: {
+            nextTickAt,
             limited: false,
             max: 100,
-            nextTickAt,
             remaining: 40,
             tickPercent: 0.6,
           },
@@ -427,9 +427,9 @@ describe("Synthetic provider", () => {
       installFetchMock(
         Response.json({
           rollingFiveHourLimit: {
+            nextTickAt,
             limited: false,
             max: 100,
-            nextTickAt,
             remaining: 40,
             tickPercent: 0.6,
           },
@@ -458,8 +458,8 @@ describe("Synthetic provider", () => {
       installFetchMock(
         Response.json({
           subscription: {
-            limit: 200,
             renewsAt,
+            limit: 200,
             requests: 50,
           },
         })
@@ -479,15 +479,15 @@ describe("Synthetic provider", () => {
       installFetchMock(
         Response.json({
           rollingFiveHourLimit: {
+            nextTickAt,
             limited: false,
             max: 200,
-            nextTickAt,
             remaining: 100,
             tickPercent: 0.05,
           },
           subscription: {
-            limit: 100,
             renewsAt,
+            limit: 100,
             requests: 50,
           },
           weeklyTokenLimit: {
@@ -516,9 +516,9 @@ describe("Synthetic provider", () => {
       installFetchMock(
         Response.json({
           rollingFiveHourLimit: {
+            nextTickAt,
             limited: true,
             max: 100,
-            nextTickAt,
             remaining: 0,
             tickPercent: 1,
           },
@@ -543,9 +543,9 @@ describe("Synthetic provider", () => {
       installFetchMock(
         Response.json({
           rollingFiveHourLimit: {
+            nextTickAt,
             limited: false,
             max: 150,
-            nextTickAt,
             remaining: 45,
             tickPercent: 0.7,
           },

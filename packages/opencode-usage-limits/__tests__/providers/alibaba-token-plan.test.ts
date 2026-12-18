@@ -59,13 +59,13 @@ describe("Alibaba Token Plan", () => {
       reset: usage.windows[0]?.resetsAt?.getTime(),
       secondWindowKind: usage.windows[1]?.kind,
     }).toMatchObject({
+      reset,
       id: "alibaba-token-plan",
       label: "Alibaba Token Plan",
       quotas: [
         { _tag: "Percentage", remainingPercent: 75, usedPercent: 25 },
         { _tag: "Percentage", remainingPercent: 0, usedPercent: 100 },
       ],
-      reset,
       secondWindowKind: "weekly",
     });
     expect(calls).toStrictEqual([

@@ -159,13 +159,13 @@ const fetchMoonshotBalanceUsageEffect = <
     }
 
     const payload = yield* http.requestJson({
+      timeoutMs,
       headers: {
         Accept: "application/json",
         Authorization: `Bearer ${Redacted.value(apiKey)}`,
       },
       method: "GET",
       providerID: region.id,
-      timeoutMs,
       url: balanceUrl(baseUrl),
     });
 

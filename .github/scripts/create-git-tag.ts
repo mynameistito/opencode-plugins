@@ -56,7 +56,7 @@ for (const directory of readdirSync("packages", { withFileTypes: true })) {
   const tag = `${manifest.name}@${manifest.version}`;
 
   if (!existingTags.has(tag)) {
-    events.push({ packageName: manifest.name, tag, type: "git-tag" });
+    events.push({ tag, packageName: manifest.name, type: "git-tag" });
   }
 }
 

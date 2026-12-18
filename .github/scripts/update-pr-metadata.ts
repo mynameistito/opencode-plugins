@@ -149,8 +149,8 @@ const parsePullRequest = (value: JsonValue): PullRequest => {
   return {
     changed_files: changedFiles,
     head: {
-      ref: parseJsonString(head.get("ref") ?? null, "Pull request head ref"),
       repo,
+      ref: parseJsonString(head.get("ref") ?? null, "Pull request head ref"),
       sha: parseJsonString(head.get("sha") ?? null, "Pull request head SHA"),
     },
     labels,

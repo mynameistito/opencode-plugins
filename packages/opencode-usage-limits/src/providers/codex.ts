@@ -371,6 +371,7 @@ const fetchCodexUsageEffect = (
 
     const requestUsage = (currentCredentials: CodexCredentials) =>
       http.requestJson({
+        timeoutMs,
         headers: {
           Authorization: `Bearer ${Redacted.value(currentCredentials.access)}`,
           "ChatGPT-Account-Id": Redacted.value(currentCredentials.accountId),
@@ -378,7 +379,6 @@ const fetchCodexUsageEffect = (
         },
         method: "GET",
         providerID: "codex",
-        timeoutMs,
         url: `${baseUrl}/wham/usage`,
       });
 
