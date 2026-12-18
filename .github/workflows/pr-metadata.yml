@@ -35,6 +35,15 @@ jobs:
       - name: Reconcile labels for current pull request heads
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CONFLICT_QUERY: |
+            query($owner: String!, $name: String!, $endCursor: String) {
+              repository(owner: $owner, name: $name) {
+                pullRequests(first: 100, after: $endCursor, states: [OPEN]) {
+                  nodes { number headRefOid mergeable }
+                  pageInfo { hasNextPage endCursor }
+                }
+              }
+            }
           HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
           HEAD_REPOSITORY_ID: ${{ github.event.workflow_run.head_repository.id }}
           HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
@@ -43,15 +52,7 @@ jobs:
         run: |
           # GitHub skips pull_request workflows while there are merge conflicts.
           if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
-            heads=$(gh api graphql --paginate -f owner="$GITHUB_REPOSITORY_OWNER" -f name="${GITHUB_REPOSITORY#*/}" -f query='
-              query($owner: String!, $name: String!, $endCursor: String) {
-                repository(owner: $owner, name: $name) {
-                  pullRequests(first: 100, after: $endCursor, states: [OPEN]) {
-                    nodes { number headRefOid mergeable }
-                    pageInfo { hasNextPage endCursor }
-                  }
-                }
-              }' |
+            heads=$(gh api graphql --paginate -f owner="$GITHUB_REPOSITORY_OWNER" -f name="${GITHUB_REPOSITORY#*/}" -f query="$CONFLICT_QUERY" |
               jq -r '.data.repository.pullRequests.nodes[] | select(.mergeable == "CONFLICTING")
                 | [.number, .headRefOid] | @tsv')
           else
