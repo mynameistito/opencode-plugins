@@ -131,13 +131,3 @@ export const setOutput = async (name: string, value: string): Promise<void> => {
 
   await appendFile(outputPath, `${name}=${value}\n`);
 };
-
-export const eventName = (): string => {
-  const name = process.env.GITHUB_EVENT_NAME;
-
-  if (!name) {
-    throw new Error("GITHUB_EVENT_NAME is required.");
-  }
-
-  return name;
-};

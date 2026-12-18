@@ -7,10 +7,11 @@ This directory contains GitHub Actions workflows, automation scripts, repository
 | Workflow | Purpose | Trigger |
 | --- | --- | --- |
 | [`ci.yml`](workflows/ci.yml) | Runs typechecking, lint/check, tests, package tests, build, and Knip. | Pull requests and pushes to `main` |
-| [`deploy-preview.yml`](workflows/deploy-preview.yml) | Deploys documentation previews and cleans them up when pull requests close. | CI completion and pull request closure |
+| [`deploy-preview.yml`](workflows/deploy-preview.yml) | Deploys documentation previews and reconciles closed previews. | CI completion, hourly schedule and manual dispatch |
 | [`deploy.yml`](workflows/deploy.yml) | Deploys production documentation after a release workflow completes. | Release workflow completion |
 | [`link-check.yml`](workflows/link-check.yml) | Checks documentation links. | Relevant pull requests, weekly schedule, or manual dispatch |
-| [`pr-metadata.yml`](workflows/pr-metadata.yml) | Applies managed pull request labels and checks Changeset coverage. | Pull request activity |
+| [`check-changesets.yml`](workflows/check-changesets.yml) | Checks Changeset coverage with read-only permissions. | Pull request activity |
+| [`pr-metadata.yml`](workflows/pr-metadata.yml) | Applies managed labels using trusted default-branch code. | Check Changesets completion |
 | [`release.yml`](workflows/release.yml) | Verifies packages and runs the Changesets release/publish flow. | Pushes to `main` or manual dispatch |
 | [`update-opencode-plugin.yml`](workflows/update-opencode-plugin.yml) | Checks for a newer `@opencode/plugin` and opens or updates its pull request. | Manual dispatch |
 | [`workflow-security.yml`](workflows/workflow-security.yml) | Scans workflow and automation changes for security issues. | Relevant pull requests, pushes to `main`, or schedule |
@@ -28,7 +29,7 @@ Workflow-specific TypeScript entrypoints live in [`scripts/`](scripts/) so their
 | [`semver.ts`](scripts/semver.ts) | Parses and compares serialized semantic versions. | `update-opencode-plugin.ts` and tests |
 | [`stage-packages.ts`](scripts/stage-packages.ts) | Stages workspace packages for release publishing. | `release.yml` |
 | [`update-opencode-plugin.ts`](scripts/update-opencode-plugin.ts) | Checks for and reports a newer `@opencode/plugin` version. | `update-opencode-plugin.yml` |
-| [`update-pr-metadata.ts`](scripts/update-pr-metadata.ts) | Reconciles PR labels and validates Changeset coverage. | `pr-metadata.yml` |
+| [`update-pr-metadata.ts`](scripts/update-pr-metadata.ts) | Reconciles PR labels and validates Changeset coverage. | `pr-metadata.yml` and `check-changesets.yml` |
 
 ## Other GitHub files
 
