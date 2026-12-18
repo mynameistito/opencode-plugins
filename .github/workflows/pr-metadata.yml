@@ -14,7 +14,8 @@ concurrency:
 permissions:
   contents: read
   issues: write
-  pull-requests: read
+  # GitHub checks PR write access when the issue being labeled is a pull request.
+  pull-requests: write
 
 jobs:
   metadata:
