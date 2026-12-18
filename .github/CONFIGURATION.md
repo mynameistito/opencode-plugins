@@ -10,8 +10,8 @@ This directory contains GitHub Actions workflows, automation scripts, repository
 | [`deploy-preview.yml`](workflows/deploy-preview.yml) | Deploys documentation previews and reconciles closed previews. | CI completion, hourly schedule and manual dispatch |
 | [`deploy.yml`](workflows/deploy.yml) | Deploys production documentation after a release workflow completes. | Release workflow completion |
 | [`link-check.yml`](workflows/link-check.yml) | Checks documentation links. | Relevant pull requests, weekly schedule, or manual dispatch |
-| [`check-changesets.yml`](workflows/check-changesets.yml) | Checks Changeset coverage with read-only permissions. | Pull request activity |
-| [`pr-metadata.yml`](workflows/pr-metadata.yml) | Applies managed labels using trusted default-branch code. | Check Changesets completion |
+| [`check-changesets.yml`](workflows/check-changesets.yml) | Checks Changeset coverage using the default branch validator with read-only permissions. | Pull request activity |
+| [`pr-metadata.yml`](workflows/pr-metadata.yml) | Applies managed labels using trusted default-branch code. | Check Changesets completion and hourly reconciliation for conflicted PRs |
 | [`release.yml`](workflows/release.yml) | Verifies packages and runs the Changesets release/publish flow. | Pushes to `main` or manual dispatch |
 | [`update-opencode-plugin.yml`](workflows/update-opencode-plugin.yml) | Checks for a newer `@opencode/plugin` and opens or updates its pull request. | Manual dispatch |
 | [`workflow-security.yml`](workflows/workflow-security.yml) | Scans workflow and automation changes for security issues. | Relevant pull requests, pushes to `main`, or schedule |

@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
 name: Deploy documentation preview
 concurrency:
-  group: deploy-documentation-${{ github.event_name == 'workflow_run' && format('run-{0}', github.event.workflow_run.id) || 'reconcile' }}
+  group: deploy-documentation-${{ github.event_name == 'workflow_run' && format('run-{0}', github.event.workflow_run.id) || format('reconcile-{0}', github.ref) }}
   cancel-in-progress: false
 
 permissions: {}

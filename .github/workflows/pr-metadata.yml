@@ -4,6 +4,8 @@ on:
   workflow_run:
     workflows: [Check Changesets]
     types: [completed]
+  schedule:
+    - cron: "43 * * * *"
 name: PR metadata
 concurrency:
   group: pr-labels-${{ github.event.workflow_run.head_repository.id }}-${{ github.event.workflow_run.head_branch }}
@@ -18,7 +20,7 @@ jobs:
   metadata:
     # Reconcile labels even when a required Changeset is missing.
     if: >-
-      github.event.workflow_run.event == 'pull_request' && (github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure')
+      github.event_name == 'schedule' || (github.event.workflow_run.event == 'pull_request' && (github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure'))
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout trusted default-branch automation
@@ -39,13 +41,20 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         shell: bash
         run: |
-          # Fork workflow runs can have an empty pull_requests array.
-          numbers=$(gh api --paginate --method GET "repos/$GITHUB_REPOSITORY/pulls" \
-            -f state=open -f head="$HEAD_OWNER:$HEAD_BRANCH" -f per_page=100 |
-            jq -r '.[] | select((.head.repo.id | tostring) == env.HEAD_REPOSITORY_ID
-              and .head.ref == env.HEAD_BRANCH and .head.sha == env.PR_HEAD_SHA) | .number')
-          while read -r number; do
+          # GitHub skips pull_request workflows while there are merge conflicts.
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            heads=$(gh pr list --state open --limit 1000 --json number,headRefOid,mergeable \
+              --jq '.[] | select(.mergeable == "CONFLICTING") | [.number, .headRefOid] | @tsv')
+          else
+            # Fork workflow runs can have an empty pull_requests array.
+            heads=$(gh api --paginate --method GET "repos/$GITHUB_REPOSITORY/pulls" \
+              -f state=open -f head="$HEAD_OWNER:$HEAD_BRANCH" -f per_page=100 |
+              jq -r '.[] | select((.head.repo.id | tostring) == env.HEAD_REPOSITORY_ID
+                and .head.ref == env.HEAD_BRANCH and .head.sha == env.PR_HEAD_SHA)
+                | [.number, .head.sha] | @tsv')
+          fi
+          while read -r number sha; do
             if [[ -n "$number" ]]; then
-              PR_NUMBER="$number" bun .github/scripts/update-pr-metadata.ts --labels
+              PR_NUMBER="$number" PR_HEAD_SHA="$sha" bun .github/scripts/update-pr-metadata.ts --labels
             fi
-          done <<< "$numbers"
+          done <<< "$heads"
