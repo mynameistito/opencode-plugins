@@ -6,25 +6,21 @@ on:
       - CI
     types:
       - completed
-  pull_request_target:
-    types:
-      - closed
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
 name: Deploy documentation preview
 concurrency:
-  group: deploy-documentation-${{ (github.event_name == 'pull_request' || github.event_name == 'pull_request_target') && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.event.workflow_run.id) }}
+  group: deploy-documentation-${{ github.event_name == 'workflow_run' && format('run-{0}', github.event.workflow_run.id) || format('reconcile-{0}', github.ref) }}
   cancel-in-progress: false
 
-permissions:
-  actions: read
-  contents: read
-  deployments: write
-  pull-requests: write
+permissions: {}
 
 jobs:
   resolve:
     name: Resolve preview pull request
     if: >-
-      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'pull_request') || (github.event_name == 'pull_request_target' && github.event.action == 'closed')
+      github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'pull_request'
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -88,6 +84,11 @@ jobs:
     needs: resolve
     if: needs.resolve.outputs.pull_request_number != '' && needs.resolve.outputs.docs_changed == 'true' && needs.resolve.outputs.trusted != 'true'
     runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
+      deployments: write
+      pull-requests: write
     # Required reviewers protect the Cloudflare credentials when the PR author
     # does not have write access and the deployment executes pull-request code.
     environment: docs-preview
@@ -115,6 +116,11 @@ jobs:
     needs: resolve
     if: needs.resolve.outputs.pull_request_number != '' && needs.resolve.outputs.docs_changed == 'true' && needs.resolve.outputs.trusted == 'true'
     runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
+      deployments: write
+      pull-requests: write
     # A write-level PR author is trusted to run pull-request code with the
     # repository's Cloudflare credentials, so no reviewer gate is needed.
     steps:
@@ -154,3 +160,28 @@ jobs:
           preview-assets-directory: site
           preview-assets-config: '{"htmlHandling":"drop-trailing-slash","notFoundHandling":"404-page"}'
           pull-request-number: ${{ needs.resolve.outputs.pull_request_number }}
+
+  reconcile:
+    name: Clean up closed documentation previews
+    if: >-
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
+      deployments: write
+      pull-requests: read
+    steps:
+      - name: Remove previews for closed pull requests
+        uses: mynameistito/alchemy-deploy@0d30ab923a9ffbfaef905d127e015239cc3fdfeb # v4.0.3
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          worker-name: opencode-plugins-docs-prod
+          deploy-command: cd apps/web && bunx --no-install alchemy deploy --stage "$STAGE" --yes
+          destroy-command: cd apps/web && bunx --no-install alchemy destroy --stage "$STAGE" --yes
+          production-stage: prod
+          production-url: https://opencode-plugins.mynameistito.com
+          reconcile: true

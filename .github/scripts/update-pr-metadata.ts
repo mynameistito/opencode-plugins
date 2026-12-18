@@ -301,6 +301,43 @@ labelSet.add(sizeLabel);
 const currentLabels = pullRequest.labels.map(({ name }) => name);
 const skipChangesetLabel = "skip-changeset";
 
+if (!process.argv.includes("--labels")) {
+  const skipChangeset = currentLabels.includes(skipChangesetLabel);
+
+  const requiredPackages =
+    skipChangeset ||
+    isChangesetReleasePR(
+      pullRequest.head.ref,
+      pullRequest.head.repo?.full_name ?? null,
+      `${owner}/${repository}`
+    )
+      ? new Set<string>()
+      : getRequiredChangesets(files.map(({ filename }) => filename));
+
+  const missingPackages = getMissingChangesets(
+    requiredPackages,
+    changesetNames
+  );
+
+  if (missingPackages.length > 0) {
+    throw new Error(
+      `Changeset required for changed published/deployed package(s):\n${missingPackages
+        .map(
+          (name) =>
+            `- ${name} (missing a valid entry in a changed .changeset/*.md file)`
+        )
+        .join(
+          "\n"
+        )}\nAdd a Changeset or apply the skip-changeset label for a justified non-release change.`
+    );
+  }
+
+  console.log(
+    `Changeset coverage passed${skipChangeset ? " (skip-changeset label)" : ""}.`
+  );
+  process.exit(0);
+}
+
 const ensureLabels = new Set([
   ...labelSet,
   ...(currentLabels.includes(skipChangesetLabel) ? [] : [skipChangesetLabel]),
@@ -381,33 +418,4 @@ if (labelsToRemove.length > 0) {
   );
 }
 
-const skipChangeset = currentLabels.includes(skipChangesetLabel);
-
-const requiredPackages =
-  skipChangeset ||
-  isChangesetReleasePR(
-    pullRequest.head.ref,
-    pullRequest.head.repo?.full_name ?? null,
-    `${owner}/${repository}`
-  )
-    ? new Set<string>()
-    : getRequiredChangesets(files.map(({ filename }) => filename));
-
-const missingPackages = getMissingChangesets(requiredPackages, changesetNames);
-
-if (missingPackages.length > 0) {
-  throw new Error(
-    `Changeset required for changed published/deployed package(s):\n${missingPackages
-      .map(
-        (name) =>
-          `- ${name} (missing a valid entry in a changed .changeset/*.md file)`
-      )
-      .join(
-        "\n"
-      )}\nAdd a Changeset or apply the skip-changeset label for a justified non-release change.`
-  );
-}
-
-console.log(
-  `PR metadata reconciled: ${[...labelSet].join(", ")}; Changeset coverage passed${skipChangeset ? " (skip-changeset label)" : ""}.`
-);
+console.log(`PR metadata reconciled: ${[...labelSet].join(", ")}.`);

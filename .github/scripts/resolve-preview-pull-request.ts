@@ -5,7 +5,6 @@ import {
   asOptionalString,
   asRecord,
   asString,
-  eventName,
   githubPaginate,
   githubRepository,
   githubRequest,
@@ -40,7 +39,6 @@ interface WorkflowRun {
 interface EventPayload {
   repository: { id: number | null; default_branch: string | null } | null;
   workflow_run: WorkflowRun | null;
-  pull_request: { number: number } | null;
 }
 
 interface PermissionResponse {
@@ -95,16 +93,11 @@ const parsePayload = (value: JsonValue): EventPayload => {
     ? asOptionalRecord(getJsonField(headRepository, "owner"))
     : null;
 
-  const pullRequest = asOptionalRecord(getJsonField(item, "pull_request"));
-
   const workflowPullRequests = workflowRun
     ? getJsonField(workflowRun, "pull_requests")
     : null;
 
   return {
-    pull_request: pullRequest
-      ? { number: asNumber(getJsonField(pullRequest, "number")) }
-      : null,
     repository: repository
       ? {
           default_branch: asOptionalString(
@@ -187,76 +180,61 @@ const matchesWorkflowRun = (candidate: PullRequest): boolean =>
 
 let pullRequest: PullRequest | null = null;
 
-if (eventName() === "pull_request_target") {
-  const number = payload.pull_request?.number ?? null;
+if (!baseRepositoryId || !headRepositoryId || !headBranch || !headSha) {
+  throw new Error("The workflow run is missing pull request identity data.");
+}
 
-  if (!number) {
-    throw new Error(
-      "The pull request number is missing from the event payload."
-    );
-  }
+const candidates = (
+  Array.isArray(workflowRun?.pull_requests) ? workflowRun.pull_requests : []
+).filter(matchesWorkflowRun);
 
+if (candidates.length > 1) {
+  throw new Error(
+    `Expected one pull request for ${headBranch} at ${headSha}, found ${candidates.length}.`
+  );
+}
+
+if (candidates.length === 1) {
   pullRequest = await githubRequest(
-    `/repos/${githubRepository.owner}/${githubRepository.repo}/pulls/${number}`,
+    `/repos/${githubRepository.owner}/${githubRepository.repo}/pulls/${candidates[0]?.number}`,
     parsePullRequest
   );
 } else {
-  if (!baseRepositoryId || !headRepositoryId || !headBranch || !headSha) {
-    throw new Error("The workflow run is missing pull request identity data.");
-  }
+  const headOwner = workflowRun?.head_repository?.owner?.login ?? null;
 
-  const candidates = (
-    Array.isArray(workflowRun?.pull_requests) ? workflowRun.pull_requests : []
-  ).filter(matchesWorkflowRun);
-
-  if (candidates.length > 1) {
+  if (!headOwner) {
     throw new Error(
-      `Expected one pull request for ${headBranch} at ${headSha}, found ${candidates.length}.`
+      "The workflow run is missing pull request head repository data."
     );
   }
 
-  if (candidates.length === 1) {
-    pullRequest = await githubRequest(
-      `/repos/${githubRepository.owner}/${githubRepository.repo}/pulls/${candidates[0]?.number}`,
-      parsePullRequest
+  const query = new URLSearchParams({
+    base: defaultBranch,
+    head: `${headOwner}:${headBranch}`,
+    state: "all",
+  });
+
+  const pullRequests = await githubPaginate(
+    `/repos/${githubRepository.owner}/${githubRepository.repo}/pulls?${query}`,
+    parsePullRequest
+  );
+
+  const matches = pullRequests.filter(matchesWorkflowRun);
+
+  if (matches.length > 1) {
+    throw new Error(
+      `Expected one pull request for ${headOwner}:${headBranch} at ${headSha}, found ${matches.length}.`
     );
-  } else {
-    const headOwner = workflowRun?.head_repository?.owner?.login ?? null;
-
-    if (!headOwner) {
-      throw new Error(
-        "The workflow run is missing pull request head repository data."
-      );
-    }
-
-    const query = new URLSearchParams({
-      base: defaultBranch,
-      head: `${headOwner}:${headBranch}`,
-      state: "all",
-    });
-
-    const pullRequests = await githubPaginate(
-      `/repos/${githubRepository.owner}/${githubRepository.repo}/pulls?${query}`,
-      parsePullRequest
-    );
-
-    const matches = pullRequests.filter(matchesWorkflowRun);
-
-    if (matches.length > 1) {
-      throw new Error(
-        `Expected one pull request for ${headOwner}:${headBranch} at ${headSha}, found ${matches.length}.`
-      );
-    }
-
-    if (matches.length === 0) {
-      console.info(
-        `No pull request currently sits at head ${headSha} for ${headOwner}:${headBranch}; the branch moved on, so there is nothing to deploy for this run.`
-      );
-      process.exit(0);
-    }
-
-    pullRequest = matches[0] ?? null;
   }
+
+  if (matches.length === 0) {
+    console.info(
+      `No pull request currently sits at head ${headSha} for ${headOwner}:${headBranch}; the branch moved on, so there is nothing to deploy for this run.`
+    );
+    process.exit(0);
+  }
+
+  pullRequest = matches[0] ?? null;
 }
 
 if (pullRequest === null || pullRequest.base.ref !== defaultBranch) {
@@ -265,32 +243,27 @@ if (pullRequest === null || pullRequest.base.ref !== defaultBranch) {
   );
 }
 
-if (eventName() === "workflow_run" && !matchesWorkflowRun(pullRequest)) {
+if (!matchesWorkflowRun(pullRequest)) {
   console.info(
     `The pull request head moved past ${headSha} while resolving; there is nothing to deploy for this run.`
   );
   process.exit(0);
 }
 
-const pullRequestFiles =
-  eventName() === "pull_request_target"
-    ? []
-    : await githubPaginate(
-        `/repos/${githubRepository.owner}/${githubRepository.repo}/pulls/${pullRequest.number}/files`,
-        parsePullRequestFile
-      );
+const pullRequestFiles = await githubPaginate(
+  `/repos/${githubRepository.owner}/${githubRepository.repo}/pulls/${pullRequest.number}/files`,
+  parsePullRequestFile
+);
 
-const docsChanged =
-  eventName() === "pull_request_target" ||
-  pullRequestFiles.some(
-    (file) =>
-      file.filename.startsWith("apps/web/") ||
-      file.previous_filename?.startsWith("apps/web/") === true
-  );
+const docsChanged = pullRequestFiles.some(
+  (file) =>
+    file.filename.startsWith("apps/web/") ||
+    file.previous_filename?.startsWith("apps/web/") === true
+);
 
 await setOutput("docs_changed", String(docsChanged));
 
-if (!docsChanged && eventName() === "workflow_run") {
+if (!docsChanged) {
   console.info(
     `Pull request #${pullRequest.number} does not change apps/web; skipping documentation preview deployment.`
   );
