@@ -35,11 +35,7 @@ Supported providers:
 - [Synthetic](https://synthetic.ai/)
 - [ZAI Coding Plan](https://zai.ai/)
 
-Install it with:
-
-```bash
-opencode2 plugin add "@mynameistito/opencode-usage-limits@latest" -g
-```
+Add `@mynameistito/opencode-usage-limits` to the `plugins` array in `~/.config/opencode/opencode.jsonc` or your existing `opencode.json`. Remove the old Usage Limits entry from `cli.json` and restart OpenCode. This loads both the server and TUI entrypoints.
 
 See the [usage-limits README](packages/opencode-usage-limits/README.md) for provider credentials, configuration, and troubleshooting.
 
@@ -49,15 +45,12 @@ The documentation site source lives in [`apps/web/docs/`](apps/web/docs/). Start
 
 ## Local Development
 
-Build the packages you want to test, then add their package directories to your TUI config (`~/.config/opencode/cli.json` on this machine). Preserve the rest of your config and use absolute paths for your checkout:
+Build the packages you want to test. Add the absolute path to `packages/opencode-usage-limits` to `plugins` in `~/.config/opencode/opencode.jsonc`. For Force Input, use `~/.config/opencode/cli.json` as shown below.
 
 ```jsonc
 {
   "$schema": "https://opencode.ai/v2/cli.json",
-  "plugins": [
-    "/path/to/opencode-plugins/packages/opencode-force-input",
-    "/path/to/opencode-plugins/packages/opencode-usage-limits",
-  ],
+  "plugins": ["/path/to/opencode-plugins/packages/opencode-force-input"],
 }
 ```
 

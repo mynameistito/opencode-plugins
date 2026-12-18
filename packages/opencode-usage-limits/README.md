@@ -23,33 +23,20 @@ OpenCode TUI plugin that shows Codex, DeepSeek, Moonshot/Kimi API balances, Novi
 
 ## Install
 
-This package contains the OpenCode v2 TUI plugin and is published from the monorepo `main` branch using npm's `latest` dist-tag. Install it globally with:
-
-```bash
-opencode2 plugin add @mynameistito/opencode-usage-limits@latest -g
-```
-
-- `-g` / `--global` installs to `~/.config/opencode/cli.json`.
-- Without `-g`, installs locally to `<project>/.opencode/cli.json` (requires a git worktree).
-- `--force` replaces an existing pinned version.
-
-The CLI installs the `latest` package and updates the TUI plugin config for you. The package entrypoint is `@mynameistito/opencode-usage-limits/tui`.
-
-To configure it manually instead, add the plugin to `~/.config/opencode/cli.json`:
+Add the plugin to `~/.config/opencode/opencode.jsonc` (or to your existing `opencode.json`). OpenCode loads both the server and TUI parts from this entry:
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/v2/cli.json",
+  "$schema": "https://opencode.ai/config.json",
   "plugins": ["@mynameistito/opencode-usage-limits"],
 }
 ```
 
-OpenCode CLI/TUI plugins are configured in `cli.json`.
-
-Restart OpenCode after changing TUI plugin config.
+Remove any previous entry for this plugin from `cli.json`. A TUI-only configuration does not load the server part needed to use the active OpenCode Codex login.
 
 ### Published package contents
 
+- `@mynameistito/opencode-usage-limits` is the server plugin entrypoint.
 - `@mynameistito/opencode-usage-limits/tui` is the TUI plugin entrypoint.
 - `@mynameistito/opencode-usage-limits/schema` is the JSON schema for the usage-limits configuration.
 - `examples/usage-limits.jsonc` is a complete, annotated configuration example.
@@ -58,7 +45,7 @@ Restart OpenCode after changing TUI plugin config.
 
 #### Reinstall or refresh the cached plugin
 
-If the plugin is stale, broken, or needs a clean reinstall, quit OpenCode and remove the cache for the lane you installed. OpenCode caches immutable package versions, so clearing the cache is required when a `cli.json` entry still resolves to an older version.
+If the plugin is stale, broken, or needs a clean reinstall, quit OpenCode and remove the cache for the lane you installed. OpenCode caches immutable package versions, so clearing the cache is required when a plugin entry still resolves to an older version.
 
 For standard OpenCode (`@latest`), clear the cached package using the command for your shell:
 
@@ -74,18 +61,14 @@ macOS/Linux:
 rm -rf ~/.cache/opencode/packages/@mynameistito/opencode-usage-limits@latest
 ```
 
-Start OpenCode again and it will reinstall the plugin from the existing `cli.json` entry. If the plugin is no longer configured, run the install command again:
-
-```bash
-opencode2 plugin add @mynameistito/opencode-usage-limits -g
-```
+Restart OpenCode to reinstall from your plugin configuration.
 
 - **Dependency conflicts involving `@opencode/plugin`** usually mean OpenCode's package cache contains an older plugin API package. Update OpenCode, clear the cached plugin as above, then retry the install. This package does not publish OpenCode runtime packages as peer dependencies.
 - **`No versions available`** right after a release means a supply-chain cooldown policy (e.g. `min-release-age`) is blocking the fresh version. Wait for the cooldown window to pass, or install a previously vetted version instead.
 
 ## Releases
 
-Both packages release from the monorepo `main` branch using normal root Changesets and npm's `latest` dist-tag. The package entrypoint is `@mynameistito/opencode-usage-limits/tui`.
+Both packages release from the monorepo `main` branch using normal root Changesets and npm's `latest` dist-tag.
 
 ## Usage Config
 
@@ -194,10 +177,11 @@ Set `baseUrl` on `minimax` to `https://api.minimaxi.com` when using the mainland
 
 Codex lookup order:
 
-1. OpenCode auth at `~/.local/share/opencode/auth.json`, provider `openai`.
-2. Codex auth file from `authPath`, default `~/.codex/auth.json`.
+1. The active OpenCode V2 OpenAI OAuth connection, resolved by OpenCode on the server.
+2. OpenCode legacy auth at `~/.local/share/opencode/auth.json`, provider `openai`.
+3. Codex CLI auth file from `authPath`, default `~/.codex/auth.json`.
 
-If an official-host request rejects the OpenCode credentials, the plugin retries with the configured or default Codex auth file.
+No credential file is needed for a usable active connection. The server sends the active OAuth token only to ChatGPT's usage endpoint. The TUI receives usage data, not the token. Custom base URLs use only the explicit credential configuration.
 
 ZAI lookup order:
 

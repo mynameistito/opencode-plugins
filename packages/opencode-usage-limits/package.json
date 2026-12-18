@@ -60,6 +60,10 @@
   ],
   "type": "module",
   "exports": {
+    ".": {
+      "types": "./dist/server.d.mts",
+      "import": "./dist/server.mjs"
+    },
     "./tui": {
       "types": "./dist/index.d.mts",
       "import": "./dist/index.mjs"

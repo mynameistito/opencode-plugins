@@ -38,13 +38,6 @@ const isPackagePlugin = <T>(value: T): value is T & PackagePlugin => {
   return hasValidID && hasValidSetup;
 };
 
-const module = await import(entrypoint.href);
-
-const defaultExport =
-  isObject(module) && "default" in module ? module.default : undefined;
-
-const plugin = isPackagePlugin(defaultExport) ? defaultExport : null;
-
 const hasExpectedId = (value: PackagePlugin | null | undefined): boolean =>
   value !== null &&
   value !== undefined &&
@@ -56,15 +49,28 @@ const hasSetup = (
 ): value is PackagePlugin & { readonly setup: PackagePlugin["setup"] } =>
   value !== null && value !== undefined && value.setup !== undefined;
 
-const isPlugin = hasExpectedId(plugin) && hasSetup(plugin);
+const checkEntry = async (entry: string) => {
+  const module = await import(entry);
 
-if (!isPlugin) {
-  console.error(
-    `Package smoke test failed: expected default export ${expectedId} with callable setup`
-  );
-  process.exit(1);
-}
+  const defaultExport =
+    isObject(module) && "default" in module ? module.default : undefined;
 
-console.log(`Package smoke test passed: ${expectedId}`);
+  const plugin = isPackagePlugin(defaultExport) ? defaultExport : null;
+
+  const isPlugin = hasExpectedId(plugin) && hasSetup(plugin);
+
+  if (!isPlugin) {
+    console.error(
+      `Package smoke test failed: expected default export ${expectedId} with callable setup`
+    );
+    process.exit(1);
+  }
+
+  console.log(`Package smoke test passed: ${entry}`);
+};
+
+await checkEntry("@mynameistito/opencode-usage-limits");
+
+await checkEntry("@mynameistito/opencode-usage-limits/tui");
 
 checkPackageTarball("packages/opencode-usage-limits");

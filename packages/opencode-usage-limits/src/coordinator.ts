@@ -317,8 +317,17 @@ export const usageCoordinator = (
         );
 
         cacheProviderStates(states, lastStates);
+
+        const ignoreMissingLegacyAuth =
+          authLoad.diagnostic?.kind === "auth-missing" &&
+          states.some((state) => state.id === "codex") &&
+          states.every((state) => state.status === "ready");
+
         yield* safePublish(dependencies, {
-          diagnostics: authLoad.diagnostic ? [authLoad.diagnostic] : [],
+          diagnostics:
+            authLoad.diagnostic && !ignoreMissingLegacyAuth
+              ? [authLoad.diagnostic]
+              : [],
           lastRefreshAt: now,
           providerDisplays: providerDisplaysFor(providers),
           showErrors: config.showErrors,

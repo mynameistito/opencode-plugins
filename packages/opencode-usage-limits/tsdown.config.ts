@@ -5,6 +5,7 @@ export default defineConfig({
   deps: {
     neverBundle: [
       "@opencode/plugin",
+      "@opencode/plugin/rpc",
       "@opencode/plugin/tui",
       "@opentui/core",
       "@opentui/solid",
@@ -14,6 +15,6 @@ export default defineConfig({
     ],
   },
   dts: true,
-  entry: ["src/index.ts"],
+  entry: ["src/index.ts", "src/server.ts"],
   format: "esm",
 });

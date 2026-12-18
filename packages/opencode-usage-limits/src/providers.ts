@@ -1,6 +1,8 @@
 import { Effect } from "effect";
 
 import type { ProviderError } from "@/errors.ts";
+import { fetchCodexUsageEffect } from "@/providers/codex.ts";
+import type { ConnectedCodexUsage } from "@/providers/codex.ts";
 import {
   isProviderID,
   PROVIDER_ORDER,
@@ -20,11 +22,21 @@ const fetchProviderEffectInternal = (
   id: string,
   config: ProviderConfigMap[ProviderID] | undefined,
   openCodeAuth: OpenCodeAuth,
-  timeoutMs: number
+  timeoutMs: number,
+  connectedCodexUsage?: ConnectedCodexUsage
 ): Effect.Effect<ProviderUsage, ProviderError, ProviderRuntime> =>
   Effect.suspend<ProviderUsage, ProviderError, ProviderRuntime>(() => {
     if (!isProviderID(id)) {
       throw new Error(`unknown provider: ${id}`);
+    }
+
+    if (id === "codex") {
+      return fetchCodexUsageEffect(
+        config,
+        openCodeAuth,
+        timeoutMs,
+        connectedCodexUsage
+      );
     }
 
     return PROVIDER_REGISTRY[id].fetch(config, openCodeAuth, timeoutMs);
@@ -43,7 +55,8 @@ export function fetchProviderEffect<ID extends ProviderID>(
   id: ID,
   config: ProviderConfigMap[ID] | undefined,
   openCodeAuth: OpenCodeAuth,
-  timeoutMs: number
+  timeoutMs: number,
+  connectedCodexUsage?: ConnectedCodexUsage
 ): Effect.Effect<ProviderUsage<ID>, ProviderError, ProviderRuntime>;
 export function fetchProviderEffect(
   id: string,
@@ -55,9 +68,16 @@ export function fetchProviderEffect(
   id: string,
   config: ProviderConfigMap[ProviderID] | undefined,
   openCodeAuth: OpenCodeAuth,
-  timeoutMs: number
+  timeoutMs: number,
+  connectedCodexUsage?: ConnectedCodexUsage
 ): Effect.Effect<ProviderUsage, ProviderError, ProviderRuntime> {
-  return fetchProviderEffectInternal(id, config, openCodeAuth, timeoutMs);
+  return fetchProviderEffectInternal(
+    id,
+    config,
+    openCodeAuth,
+    timeoutMs,
+    connectedCodexUsage
+  );
 }
 
 /**
