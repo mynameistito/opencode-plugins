@@ -61,16 +61,14 @@ macOS/Linux:
 rm -rf ~/.cache/opencode/packages/@mynameistito/opencode-usage-limits@latest
 ```
 
-Restart OpenCode to reinstall from your plugin configuration.bash opencode2 plugin add @mynameistito/opencode-usage-limits -g
-
-````
+Restart OpenCode to reinstall from your plugin configuration.
 
 - **Dependency conflicts involving `@opencode/plugin`** usually mean OpenCode's package cache contains an older plugin API package. Update OpenCode, clear the cached plugin as above, then retry the install. This package does not publish OpenCode runtime packages as peer dependencies.
 - **`No versions available`** right after a release means a supply-chain cooldown policy (e.g. `min-release-age`) is blocking the fresh version. Wait for the cooldown window to pass, or install a previously vetted version instead.
 
 ## Releases
 
-Both packages release from the monorepo `main` branch using normal root Changesets and npm's `latest` dist-tag. The package entrypoint is `@mynameistito/opencode-usage-limits/tui`.
+Both packages release from the monorepo `main` branch using normal root Changesets and npm's `latest` dist-tag.
 
 ## Usage Config
 
@@ -89,7 +87,7 @@ For example, enable Codex, ZAI, and Command Code with auto-discovered credential
     "commandcode": { "enabled": true },
   },
 }
-````
+```
 
 Disabled providers are hidden:
 

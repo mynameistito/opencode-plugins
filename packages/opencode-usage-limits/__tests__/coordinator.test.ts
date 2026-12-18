@@ -697,6 +697,30 @@ describe("usage coordinator", () => {
     await Effect.runPromise(Fiber.interrupt(fiber));
   });
 
+  it("hides missing legacy auth when Codex and the other providers are ready", async () => {
+    const harness = dependencies((id) => Effect.succeed(usage(id)), config);
+
+    const snapshots: CoordinatorSnapshot[] = [];
+
+    harness.dependencies.loadOpenCodeAuth = Effect.succeed({
+      auth: {},
+      diagnostic: { kind: "auth-missing", message: "No auth file" },
+    });
+    harness.dependencies.publish = (snapshot) =>
+      Effect.sync(() => {
+        snapshots.push(snapshot);
+      });
+
+    const fiber = Effect.runFork(
+      Effect.scoped(usageCoordinator(harness.dependencies))
+    );
+
+    await yieldToEventLoop();
+    await Effect.runPromise(Fiber.interrupt(fiber));
+    expect(snapshots.at(-1)?.states).toHaveLength(2);
+    expect(snapshots.at(-1)?.diagnostics).toStrictEqual([]);
+  });
+
   it("reports an auth loader defect and fetches with empty auth", async () => {
     const harness = dependencies((id) => Effect.succeed(usage(id)), {
       ...config,

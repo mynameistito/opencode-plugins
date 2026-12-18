@@ -1,3 +1,5 @@
+import { setTimeout as delay } from "node:timers/promises";
+
 import { Effect, Exit } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -74,14 +76,12 @@ describe("Codex connection", () => {
 
     const output = await rpc.mock.results[0]?.value;
 
-    expect(JSON.stringify(output)).toBe(
-      JSON.stringify({
-        usage: {
-          plan_type: "plus",
-          rate_limit: { primary_window: { used_percent: 23 } },
-        },
-      })
-    );
+    expect(output).toStrictEqual({
+      usage: {
+        plan_type: "plus",
+        rate_limit: { primary_window: { used_percent: 23 } },
+      },
+    });
     expect(usage).toMatchObject({
       tierName: "plus",
       windows: [{ label: "usage" }],
@@ -92,9 +92,31 @@ describe("Codex connection", () => {
     "allows legacy lookup for an unusable connection %j",
     async (credential) => {
       const { call } = setupServer(credential);
-      await expect(
-        Effect.runPromise(connectedUsage(call)(1000))
-      ).resolves.toBeNull();
+
+      const fetchMock = installFetchMock(
+        Response.json({
+          plan_type: "legacy",
+          rate_limit: { primary_window: { used_percent: 11 } },
+        })
+      );
+
+      const usage = await Effect.runPromise(
+        fetchProviderEffect(
+          "codex",
+          undefined,
+          { openai: { access: "legacy", accountId: "fallback" } },
+          1000,
+          connectedUsage(call)
+        ).pipe(Effect.provide(ProviderRuntimeLive))
+      );
+
+      expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({
+        headers: {
+          Authorization: "Bearer legacy",
+          "ChatGPT-Account-Id": "fallback",
+        },
+      });
+      expect(usage.tierName).toBe("legacy");
     }
   );
 
@@ -116,6 +138,42 @@ describe("Codex connection", () => {
     expect(
       Exit.isFailure(await Effect.runPromiseExit(connectedUsage(call)(1000)))
     ).toBeTruthy();
+  });
+
+  it("rejects non-object usage from the provider", async () => {
+    installFetchMock(Response.json([]));
+
+    const { call } = setupServer({
+      type: "oauth",
+      access: "synthetic",
+      metadata: { accountID: "selected" },
+    });
+
+    await expect(call(new AbortController().signal)).rejects.toThrow(
+      "Invalid Codex usage response"
+    );
+  });
+
+  it.each([null, { usage: "invalid" }])(
+    "rejects malformed RPC output %j",
+    async (output) => {
+      const read = connectedUsage(() => Promise.resolve(output));
+
+      expect(
+        Exit.isFailure(await Effect.runPromiseExit(read(1000)))
+      ).toBeTruthy();
+    }
+  );
+
+  it("cancels a stalled RPC when the provider timeout expires", async () => {
+    const call = vi.fn<(signal: AbortSignal) => Promise<void>>((signal) =>
+      delay(5000, undefined, { signal })
+    );
+
+    const result = await Effect.runPromiseExit(connectedUsage(call)(20));
+
+    expect(Exit.isFailure(result)).toBeTruthy();
+    expect(call.mock.calls[0]?.[0].aborted).toBeTruthy();
   });
 
   it("skips the server for custom endpoints", async () => {

@@ -320,9 +320,8 @@ export const usageCoordinator = (
 
         const ignoreMissingLegacyAuth =
           authLoad.diagnostic?.kind === "auth-missing" &&
-          states.length === 1 &&
-          states[0]?.id === "codex" &&
-          states[0].status === "ready";
+          states.some((state) => state.id === "codex") &&
+          states.every((state) => state.status === "ready");
 
         yield* safePublish(dependencies, {
           diagnostics:

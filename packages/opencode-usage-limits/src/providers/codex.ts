@@ -80,37 +80,43 @@ const parseCodexWindow = (window: JsonObject): CodexRateLimitWindow | null => {
     return null;
   }
 
+  // OpenCode validates RPC output before serialization. Omit absent fields.
   return {
-    limit_window_seconds: isJsonNumber(window.limit_window_seconds)
-      ? window.limit_window_seconds
-      : undefined,
-    reset_at: isJsonNumber(window.reset_at) ? window.reset_at : undefined,
-    used_percent: isJsonNumber(window.used_percent)
-      ? window.used_percent
-      : undefined,
+    ...(isJsonNumber(window.limit_window_seconds) && {
+      limit_window_seconds: window.limit_window_seconds,
+    }),
+    ...(isJsonNumber(window.reset_at) && { reset_at: window.reset_at }),
+    ...(isJsonNumber(window.used_percent) && {
+      used_percent: window.used_percent,
+    }),
   };
 };
 
 export const parseCodexPayload = (value: JsonObject): CodexPayload => {
   const rateLimit = isRecord(value.rate_limit) ? value.rate_limit : undefined;
 
+  const primary = isRecord(rateLimit?.primary_window)
+    ? parseCodexWindow(rateLimit.primary_window)
+    : null;
+
+  const secondary = isRecord(rateLimit?.secondary_window)
+    ? parseCodexWindow(rateLimit.secondary_window)
+    : null;
+
+  const credits = value.rate_limit_reset_credits;
+
   return {
-    plan_type: isJsonString(value.plan_type) ? value.plan_type : undefined,
-    rate_limit: rateLimit
-      ? {
-          primary_window: isRecord(rateLimit.primary_window)
-            ? (parseCodexWindow(rateLimit.primary_window) ?? undefined)
-            : undefined,
-          secondary_window: isRecord(rateLimit.secondary_window)
-            ? (parseCodexWindow(rateLimit.secondary_window) ?? undefined)
-            : undefined,
-        }
-      : undefined,
-    rate_limit_reset_credits:
-      isRecord(value.rate_limit_reset_credits) &&
-      isJsonNumber(value.rate_limit_reset_credits.available_count)
-        ? { available_count: value.rate_limit_reset_credits.available_count }
-        : undefined,
+    ...(isJsonString(value.plan_type) && { plan_type: value.plan_type }),
+    ...(rateLimit && {
+      rate_limit: {
+        ...(primary && { primary_window: primary }),
+        ...(secondary && { secondary_window: secondary }),
+      },
+    }),
+    ...(isRecord(credits) &&
+      isJsonNumber(credits.available_count) && {
+        rate_limit_reset_credits: { available_count: credits.available_count },
+      }),
   };
 };
 
