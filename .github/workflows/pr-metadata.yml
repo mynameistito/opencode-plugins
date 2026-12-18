@@ -43,8 +43,17 @@ jobs:
         run: |
           # GitHub skips pull_request workflows while there are merge conflicts.
           if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
-            heads=$(gh pr list --state open --limit 1000 --json number,headRefOid,mergeable \
-              --jq '.[] | select(.mergeable == "CONFLICTING") | [.number, .headRefOid] | @tsv')
+            heads=$(gh api graphql --paginate -f owner="$GITHUB_REPOSITORY_OWNER" -f name="${GITHUB_REPOSITORY#*/}" -f query='
+              query($owner: String!, $name: String!, $endCursor: String) {
+                repository(owner: $owner, name: $name) {
+                  pullRequests(first: 100, after: $endCursor, states: [OPEN]) {
+                    nodes { number headRefOid mergeable }
+                    pageInfo { hasNextPage endCursor }
+                  }
+                }
+              }' |
+              jq -r '.data.repository.pullRequests.nodes[] | select(.mergeable == "CONFLICTING")
+                | [.number, .headRefOid] | @tsv')
           else
             # Fork workflow runs can have an empty pull_requests array.
             heads=$(gh api --paginate --method GET "repos/$GITHUB_REPOSITORY/pulls" \
@@ -53,8 +62,14 @@ jobs:
                 and .head.ref == env.HEAD_BRANCH and .head.sha == env.PR_HEAD_SHA)
                 | [.number, .head.sha] | @tsv')
           fi
+          failed=0
           while read -r number sha; do
-            if [[ -n "$number" ]]; then
-              PR_NUMBER="$number" PR_HEAD_SHA="$sha" bun .github/scripts/update-pr-metadata.ts --labels
+            if [[ -z "$number" ]]; then
+              continue
+            fi
+            if ! PR_NUMBER="$number" PR_HEAD_SHA="$sha" bun .github/scripts/update-pr-metadata.ts --labels; then
+              echo "::error::Label reconciliation failed for PR #$number"
+              failed=1
             fi
           done <<< "$heads"
+          exit "$failed"
