@@ -36,13 +36,13 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
       - name: Setup Bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: 1.4.2
+          bun-version: 1.5.0
       - name: Resolve pull request and author access
         id: resolve
         run: bun .github/scripts/resolve-preview-pull-request.ts
@@ -66,13 +66,13 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
       - name: Setup Bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: 1.4.2
+          bun-version: 1.5.0
       - name: Comment approval link
         run: bun .github/scripts/announce-preview-approval.ts
         env:
@@ -94,7 +94,7 @@ jobs:
     environment: docs-preview
     steps:
       - name: Run Alchemy deployment
-        uses: mynameistito/alchemy-deploy@0d30ab923a9ffbfaef905d127e015239cc3fdfeb # v4.0.3
+        uses: mynameistito/alchemy-deploy@19575cc52a1f1a3e164a5848eb859002b7e83e1e # v4.0.4
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -130,13 +130,13 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
       - name: Setup Bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: 1.4.2
+          bun-version: 1.5.0
       - name: Recheck author access
         id: verify-access
         run: bun .github/scripts/verify-preview-author-access.ts
@@ -145,7 +145,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Run Alchemy deployment
         if: success() && steps.verify-access.outputs.trusted == 'true'
-        uses: mynameistito/alchemy-deploy@0d30ab923a9ffbfaef905d127e015239cc3fdfeb # v4.0.3
+        uses: mynameistito/alchemy-deploy@19575cc52a1f1a3e164a5848eb859002b7e83e1e # v4.0.4
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -173,7 +173,7 @@ jobs:
       pull-requests: read
     steps:
       - name: Remove previews for closed pull requests
-        uses: mynameistito/alchemy-deploy@0d30ab923a9ffbfaef905d127e015239cc3fdfeb # v4.0.3
+        uses: mynameistito/alchemy-deploy@19575cc52a1f1a3e164a5848eb859002b7e83e1e # v4.0.4
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
