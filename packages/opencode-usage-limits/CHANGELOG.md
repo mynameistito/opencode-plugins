@@ -1,5 +1,11 @@
 # @mynameistito/opencode-usage-limits
 
+## 1.3.12
+
+### Patch Changes
+
+- de66349: Update the OpenCode plugin SDK to 2.6.4 and align the terminal UI peers with OpenTUI 0.9.19 and Solid 1.9.21.
+
 ## 1.3.11
 
 ### Patch Changes

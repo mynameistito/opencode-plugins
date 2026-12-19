@@ -1,5 +1,11 @@
 # @mynameistito/opencode-force-input
 
+## 1.1.23
+
+### Patch Changes
+
+- de66349: Update the OpenCode plugin SDK to 2.6.4 and align the terminal UI peers with OpenTUI 0.9.19 and Solid 1.9.21.
+
 ## 1.1.22
 
 ### Patch Changes

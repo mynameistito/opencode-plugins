@@ -1,5 +1,11 @@
 # @mynameistito/opencode-plugins-docs
 
+## 0.0.16
+
+### Patch Changes
+
+- de66349: Build the documentation site with Blume 2.3.2.
+
 ## 0.0.15
 
 ### Patch Changes
