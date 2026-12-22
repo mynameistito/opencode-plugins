@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
     name: ${{ matrix.task }}
@@ -21,12 +25,9 @@ jobs:
       fail-fast: false
       matrix:
         task:
-          - typecheck
-          - check
+          - static
           - test
-          - test:package
           - build
-          - knip
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -44,9 +45,27 @@ jobs:
       - name: Export Node executable path
         run: echo "NODE_EXECUTABLE=$(node -p 'process.execPath')" >> "$GITHUB_ENV"
       - name: Install dependencies
+        id: install
         run: bun install --frozen-lockfile
-      - name: Run task
-        run: bun run ${{ matrix.task }}
+      - name: Static checks
+        if: matrix.task == 'static'
+        shell: bash
+        run: |
+          failed=0
+          for task in typecheck check knip; do
+            bun run "$task" || failed=1
+          done
+          exit "$failed"
+      - name: Unit tests
+        id: unit
+        if: matrix.task == 'test'
+        run: bun run test
+      - name: Package tests
+        if: ${{ !cancelled() && matrix.task == 'test' && steps.install.outcome == 'success' }}
+        run: bun run test:package
+      - name: Build
+        if: matrix.task == 'build'
+        run: bun run build
       - name: Prepare documentation preview artifact
         if: matrix.task == 'build' && github.event_name == 'pull_request'
         run: |
@@ -62,7 +81,7 @@ jobs:
           path: ${{ runner.temp }}/alchemy-worker/
           if-no-files-found: error
       - name: Upload force-input coverage to Codecov
-        if: matrix.task == 'test' && env.CODECOV_TOKEN_AVAILABLE == 'true'
+        if: ${{ !cancelled() && matrix.task == 'test' && steps.unit.outcome == 'success' && env.CODECOV_TOKEN_AVAILABLE == 'true' }}
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           disable_search: true
@@ -70,7 +89,7 @@ jobs:
           flags: force-input
           token: ${{ secrets.CODECOV_TOKEN }}
       - name: Upload usage-limits coverage to Codecov
-        if: matrix.task == 'test' && env.CODECOV_TOKEN_AVAILABLE == 'true'
+        if: ${{ !cancelled() && matrix.task == 'test' && steps.unit.outcome == 'success' && env.CODECOV_TOKEN_AVAILABLE == 'true' }}
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           disable_search: true
