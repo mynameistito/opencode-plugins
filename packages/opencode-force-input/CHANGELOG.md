@@ -1,5 +1,11 @@
 # @mynameistito/opencode-force-input
 
+## 1.1.24
+
+### Patch Changes
+
+- 33b8297: Update Force Input to the OpenCode 2.7.0 plugin API.
+
 ## 1.1.23
 
 ### Patch Changes

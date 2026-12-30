@@ -1,5 +1,12 @@
 # @mynameistito/opencode-usage-limits
 
+## 1.3.13
+
+### Patch Changes
+
+- a52c49d: Show Synthetic weekly usage and the next credit refill without a spurious five-hour limit on weekly plans.
+- 33b8297: Update Usage Limits to the OpenCode 2.7.0 plugin API and Effect 4.2.2.
+
 ## 1.3.12
 
 ### Patch Changes
