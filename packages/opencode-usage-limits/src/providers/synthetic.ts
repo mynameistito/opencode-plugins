@@ -44,14 +44,14 @@ interface SyntheticSubscription {
 }
 
 interface SyntheticWeeklyLimit {
-  readonly percentRemaining?: number;
+  readonly percentRemaining: Percentage;
   readonly nextRegenAt?: string;
 }
 
 interface SyntheticPayload {
   readonly rollingFiveHourLimit?: SyntheticRollingLimit;
   readonly subscription?: SyntheticSubscription;
-  readonly weeklyTokenLimit?: SyntheticWeeklyLimit;
+  readonly weeklyLimit?: SyntheticWeeklyLimit;
 }
 
 const parseSyntheticRolling = (
@@ -89,21 +89,33 @@ const parseSyntheticWeekly = (
     return undefined;
   }
 
+  const remaining = parseUsagePercentage(value.percentRemaining);
+
+  if (Result.isFailure(remaining)) {
+    return undefined;
+  }
+
   return {
     nextRegenAt: isJsonString(value.nextRegenAt)
       ? value.nextRegenAt
       : undefined,
-    percentRemaining: isJsonNumber(value.percentRemaining)
-      ? value.percentRemaining
-      : undefined,
+    percentRemaining: remaining.success,
   };
 };
 
-const parseSyntheticPayload = (value: JsonObject): SyntheticPayload => ({
-  rollingFiveHourLimit: parseSyntheticRolling(value.rollingFiveHourLimit),
-  subscription: parseSyntheticSubscription(value.subscription),
-  weeklyTokenLimit: parseSyntheticWeekly(value.weeklyTokenLimit),
-});
+const parseSyntheticPayload = (value: JsonObject): SyntheticPayload => {
+  const planWeeklyLimit = parseSyntheticWeekly(value.planWeeklyLimit);
+
+  return {
+    rollingFiveHourLimit: parseSyntheticRolling(value.rollingFiveHourLimit),
+    // Weekly plans still return a subscription counter, but it isn't a 5h limit.
+    subscription: planWeeklyLimit
+      ? undefined
+      : parseSyntheticSubscription(value.subscription),
+    weeklyLimit:
+      planWeeklyLimit ?? parseSyntheticWeekly(value.weeklyTokenLimit),
+  };
+};
 
 const countQuotaWhenIntegral = (
   current: QuotaCount,
@@ -263,29 +275,19 @@ const syntheticFiveHourWindow = (
 /**
  * Derives the weekly usage window from a Synthetic quotas response.
  *
- * Accepts the v3 `weeklyTokenLimit` shape; returns `null` when the provider
- * did not report a weekly budget.
- *
  * @param payload - Parsed Synthetic quotas payload.
  * @returns A normalized weekly window, or `null` when not reported.
  */
 const syntheticWeeklyWindow = (
   payload: SyntheticPayload
 ): UsageWindow | null => {
-  const weekly = payload.weeklyTokenLimit;
+  const weekly = payload.weeklyLimit;
 
   if (!weekly) {
     return null;
   }
 
-  const { percentRemaining } = weekly;
-  const parsedRemaining = parseUsagePercentage(percentRemaining);
-
-  if (Result.isFailure(parsedRemaining)) {
-    return null;
-  }
-
-  const parsedUsed = parseUsagePercentage(100 - parsedRemaining.success);
+  const parsedUsed = parseUsagePercentage(100 - weekly.percentRemaining);
   const resetsAt = parseIsoDate(weekly.nextRegenAt);
 
   return {
@@ -382,7 +384,7 @@ const fetchSyntheticUsageEffect = (
       windows.push(weekly);
     }
 
-    if (!fiveHour) {
+    if (windows.length === 0) {
       return yield* new ProviderResponseDecodeError({
         cause: "schema",
         operation: "decode-response",

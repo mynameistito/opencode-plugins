@@ -143,6 +143,65 @@ describe("Synthetic provider", () => {
     );
   });
 
+  it("shows the weekly plan without treating the legacy subscription as a 5h limit", async () => {
+    installFetchMock(
+      Response.json({
+        planWeeklyLimit: {
+          nextRegenAt,
+          nextRegenPercent: 2,
+          percentRemaining: 7.2,
+        },
+        subscription: { limit: 500, requests: 0, renewsAt: nextTickAt },
+      })
+    );
+
+    const usage = await fetchSyntheticUsage({ apiKey: "syn-key" }, {}, 1000);
+
+    expect(usage.windows).toMatchObject([
+      {
+        kind: "weekly",
+        label: "weekly",
+        quota: { _tag: "Percentage", usedPercent: 92.8 },
+        resetsAt: new Date(nextRegenAt),
+      },
+    ]);
+  });
+
+  it("accepts an exhausted weekly plan on its own", async () => {
+    installFetchMock(
+      Response.json({ planWeeklyLimit: { percentRemaining: 0 } })
+    );
+
+    const usage = await fetchSyntheticUsage({ apiKey: "syn-key" }, {}, 1000);
+
+    expect(usage.windows).toMatchObject([
+      { kind: "weekly", quota: { usedPercent: 100 }, resetsAt: null },
+    ]);
+  });
+
+  it.each([
+    [30, 70],
+    [101, 25],
+  ])(
+    "keeps the rolling limit and uses the first valid weekly limit for plan remaining %i",
+    async (percentRemaining, usedPercent) => {
+      installFetchMock(
+        Response.json({
+          planWeeklyLimit: { percentRemaining },
+          rollingFiveHourLimit: { max: 100, remaining: 40 },
+          weeklyTokenLimit: { percentRemaining: 75 },
+        })
+      );
+
+      const usage = await fetchSyntheticUsage({ apiKey: "syn-key" }, {}, 1000);
+
+      expect(usage.windows).toMatchObject([
+        { kind: "rolling", quota: { usedPercent: 60 } },
+        { kind: "weekly", quota: { usedPercent } },
+      ]);
+    }
+  );
+
   it("accepts apiKey under the synthetic block in OpenCode auth", async () => {
     const fetchMock = installFetchMock(
       Response.json({ subscription: { limit: 1, requests: 0 } })
