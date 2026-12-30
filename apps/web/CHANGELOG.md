@@ -1,5 +1,12 @@
 # @mynameistito/opencode-plugins-docs
 
+## 0.0.17
+
+### Patch Changes
+
+- a52c49d: Clarify how weekly usage and credit refills appear for Synthetic plans.
+- 33b8297: Update the documentation build to Effect 4.2.2 and refresh HTML and CSS parser dependencies.
+
 ## 0.0.16
 
 ### Patch Changes
