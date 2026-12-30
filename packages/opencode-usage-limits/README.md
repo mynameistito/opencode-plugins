@@ -11,7 +11,7 @@ OpenCode TUI plugin that shows Codex, DeepSeek, Moonshot/Kimi API balances, Novi
 - Shows the remaining pay-as-you-go Moonshot/Kimi API balance for global (USD) and China (CNY) accounts.
 - Shows the OpenRouter API-key spending limit, not the total account balance.
 - Shows current ZAI quota windows from ZAI Coding Plan auth.
-- Shows current Synthetic rolling 5-hour and weekly windows.
+- Shows Synthetic weekly usage and the next credit refill. Older plans can also show a 5-hour limit.
 - Shows current MiniMax Token Plan rolling 5-hour and weekly windows.
 - Shows current Qwen Token Plan windows from the local `qwencloud` CLI.
 - Shows current Alibaba Token Plan 5-hour and weekly windows from the local `bl` CLI.
@@ -249,7 +249,6 @@ ZAI
   tokens: 18% used resets 2h
   MCP: 6% used
 Synthetic
-  5h: 0% used resets 11m
   weekly: 11% used resets 7m
 MiniMax
   5h: 10% used resets 2h 56m
