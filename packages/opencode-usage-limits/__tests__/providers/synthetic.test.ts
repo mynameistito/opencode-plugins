@@ -372,11 +372,13 @@ describe("Synthetic provider", () => {
     );
 
     installFetchMock(Response.json([]));
+
     await expect(
       fetchSyntheticUsage({ apiKey: "syn-key" }, {}, 1000)
     ).rejects.toThrow("invalid Synthetic usage");
 
     installFetchMock(Response.json({}));
+
     await expect(
       fetchSyntheticUsage({ apiKey: "syn-key" }, {}, 1000)
     ).rejects.toThrow("invalid Synthetic usage");
@@ -390,6 +392,7 @@ describe("Synthetic provider", () => {
         weeklyTokenLimit: [],
       })
     );
+
     await expect(
       fetchSyntheticUsage({ apiKey: "syn-key" }, {}, 1000)
     ).rejects.toThrow("invalid Synthetic usage");
@@ -405,6 +408,7 @@ describe("Synthetic provider", () => {
         weeklyTokenLimit: { nextRegenAt: 42, percentRemaining: "invalid" },
       })
     );
+
     await expect(
       fetchSyntheticUsage({ apiKey: "syn-key" }, {}, 1000)
     ).rejects.toThrow("invalid Synthetic usage");

@@ -196,6 +196,7 @@ describe("configuration parsing", () => {
     });
 
     const success = Result.isSuccess(result) ? result.success : undefined;
+
     expect(Result.isSuccess(result)).toBeTruthy();
     expect(success).toStrictEqual({
       enabled: true,
@@ -268,6 +269,7 @@ describe("configuration parsing", () => {
     const deepSeekApiKey = success?.providers.deepseek?.apiKey;
     const novitaAiApiKey = success?.providers["novita-ai"]?.apiKey;
     const openRouterApiKey = success?.providers.openrouter?.apiKey;
+
     expect(Result.isSuccess(result)).toBeTruthy();
     expect([
       Redacted.isRedacted(apiKey),
@@ -331,6 +333,7 @@ describe("configuration parsing", () => {
   ])("rejects %s (%s)", (input, _label) => {
     const result = parseUsageLimitsConfig(input);
     const failure = Result.isFailure(result) ? result.failure : undefined;
+
     expect(Result.isFailure(result)).toBeTruthy();
     expect(failure).toBeInstanceOf(ConfigDecodeError);
   });
@@ -343,7 +346,9 @@ describe("configuration parsing", () => {
     });
 
     expect(Result.isFailure(result)).toBeTruthy();
+
     const failure = Result.isFailure(result) ? result.failure : undefined;
+
     expect(String(failure?.cause)).not.toContain("never-render-this");
   });
 });
@@ -383,7 +388,9 @@ describe("configuration loading", () => {
     expect(defaultOpenCodeAuthPath("linux", undefined, undefined, home)).toBe(
       path.join(home, ".local", "share", "opencode", "auth.json")
     );
+
     const xdgData = path.resolve(path.sep, "xdg", "data");
+
     expect(defaultOpenCodeAuthPath("linux", xdgData, undefined, home)).toBe(
       path.join(xdgData, "opencode", "auth.json")
     );
@@ -396,6 +403,7 @@ describe("configuration loading", () => {
 
     const result = await loadConfig(readJsonFile);
     const success = Result.isSuccess(result) ? result.success : undefined;
+
     expect(Result.isSuccess(result)).toBeTruthy();
     expect(success?.refreshIntervalSeconds).toBe(60);
     expect(readJsonFile).toHaveBeenCalledWith(
@@ -428,6 +436,7 @@ describe("configuration loading", () => {
   it("classifies non-Error loader failures as read errors", async () => {
     readJsonFile.mockRejectedValueOnce("unexpected config failure");
     const result = await loadConfig(readJsonFile);
+
     expect(Result.isFailure(result)).toBeTruthy();
     expect(
       Result.isFailure(result) ? result.failure : undefined
@@ -441,6 +450,7 @@ describe("configuration loading", () => {
     });
 
     const result = await loadOpenCodeAuth(readJsonFile);
+
     expect(Redacted.isRedacted(result.auth.openai?.access)).toBeTruthy();
     expect(String(result.auth.openai?.access)).not.toContain("token");
     expect(result.diagnostic).toBeUndefined();
@@ -451,6 +461,7 @@ describe("configuration loading", () => {
 
   it("treats absent or malformed auth as empty", async () => {
     readJsonFile.mockRejectedValueOnce(new Error("missing"));
+
     await expect(loadOpenCodeAuth(readJsonFile)).resolves.toMatchObject({
       auth: {},
       diagnostic: { kind: "auth-read" },
@@ -476,6 +487,7 @@ describe("configuration loading", () => {
 
   it("classifies auth parse and filesystem read errors separately", async () => {
     readJsonFile.mockRejectedValueOnce(new SyntaxError("malformed"));
+
     await expect(loadOpenCodeAuth(readJsonFile)).resolves.toMatchObject({
       auth: {},
       diagnostic: {
@@ -485,6 +497,7 @@ describe("configuration loading", () => {
     });
 
     readJsonFile.mockRejectedValueOnce(new Error("permission denied"));
+
     await expect(loadOpenCodeAuth(readJsonFile)).resolves.toMatchObject({
       auth: {},
       diagnostic: {
@@ -494,6 +507,7 @@ describe("configuration loading", () => {
     });
 
     readJsonFile.mockRejectedValueOnce("unexpected auth failure");
+
     await expect(loadOpenCodeAuth(readJsonFile)).resolves.toMatchObject({
       auth: {},
       diagnostic: {
@@ -507,6 +521,7 @@ describe("configuration loading", () => {
     readJsonFile.mockRejectedValueOnce(
       Object.assign(new Error("missing"), { code: "ENOENT" })
     );
+
     await expect(loadOpenCodeAuth(readJsonFile)).resolves.toMatchObject({
       auth: {},
       diagnostic: { kind: "auth-missing" },
@@ -516,6 +531,7 @@ describe("configuration loading", () => {
       minimax: { apiKey: { secret: "do-not-log" }, key: "valid-key" },
     });
     const result = await loadOpenCodeAuth(readJsonFile);
+
     expect(credentialValue(result.auth.minimax?.key)).toBe("valid-key");
     expect(result.diagnostic).toStrictEqual({
       kind: "auth-decode",

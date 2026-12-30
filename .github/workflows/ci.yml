@@ -82,7 +82,7 @@ jobs:
           if-no-files-found: error
       - name: Upload force-input coverage to Codecov
         if: ${{ !cancelled() && matrix.task == 'test' && steps.unit.outcome == 'success' && env.CODECOV_TOKEN_AVAILABLE == 'true' }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           disable_search: true
           files: packages/opencode-force-input/coverage/lcov.info
@@ -90,7 +90,7 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
       - name: Upload usage-limits coverage to Codecov
         if: ${{ !cancelled() && matrix.task == 'test' && steps.unit.outcome == 'success' && env.CODECOV_TOKEN_AVAILABLE == 'true' }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           disable_search: true
           files: packages/opencode-usage-limits/coverage/lcov.info

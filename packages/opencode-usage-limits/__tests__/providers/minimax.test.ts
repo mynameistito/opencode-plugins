@@ -407,6 +407,7 @@ describe("MiniMax provider", () => {
     ).rejects.toThrow("missing MiniMax key");
 
     installFetchMock(Response.json({}));
+
     await expect(
       fetchMiniMaxTokenPlanUsage({ apiKey: "mm-key" }, {}, 1000)
     ).rejects.toThrow("invalid MiniMax usage");
@@ -416,6 +417,7 @@ describe("MiniMax provider", () => {
         successEnvelope([{ current_interval_status: 3, model_name: "general" }])
       )
     );
+
     await expect(
       fetchMiniMaxTokenPlanUsage({ apiKey: "mm-key" }, {}, 1000)
     ).rejects.toThrow("invalid MiniMax usage");
@@ -426,6 +428,7 @@ describe("MiniMax provider", () => {
         model_remains: "not an array",
       })
     );
+
     await expect(
       fetchMiniMaxTokenPlanUsage({ apiKey: "mm-key" }, {}, 1000)
     ).rejects.toThrow("invalid MiniMax usage");
@@ -441,6 +444,7 @@ describe("MiniMax provider", () => {
         },
       ])
     );
+
     await expect(
       fetchMiniMaxTokenPlanUsage({ apiKey: "mm-key" }, {}, 1000)
     ).rejects.toThrow("invalid MiniMax usage");
@@ -505,6 +509,7 @@ describe("MiniMax provider", () => {
         ],
       })
     );
+
     await expect(
       fetchMiniMaxTokenPlanUsage({ apiKey: "mm-key" }, {}, 1000)
     ).rejects.toThrow("invalid MiniMax usage");

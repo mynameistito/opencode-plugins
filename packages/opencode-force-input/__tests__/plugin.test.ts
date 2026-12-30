@@ -42,6 +42,7 @@ describe("force submit", () => {
 
     const layer = layers[0]?.();
     const commands = layer?.commands ?? [];
+
     expect(layer?.mode).toBe("global");
     expect(layer?.bindings).toStrictEqual([
       "oc-ctrl-enter.force-submit.return",
@@ -100,6 +101,7 @@ describe("force submit", () => {
       await renderSetup.flush();
 
       expect(layers).toHaveLength(1);
+
       const [layer] = layers;
 
       if (!layer) {

@@ -246,6 +246,7 @@ describe("Command Code provider", () => {
 
   it("rejects malformed billing responses and empty window sets", async () => {
     installResponses([whoami(), Response.json({ credits: {} })]);
+
     await expect(
       fetchCommandCodeUsage(
         undefined,
@@ -259,6 +260,7 @@ describe("Command Code provider", () => {
       creditsWith({ fiveHour: null, weekly: null }, null),
       Response.json({ totalCredits: 5 }),
     ]);
+
     await expect(
       fetchCommandCodeUsage(
         undefined,

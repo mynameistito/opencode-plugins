@@ -52,6 +52,7 @@ describe("Alibaba Token Plan", () => {
     );
 
     const usage = await Effect.runPromise(effect);
+
     expect({
       id: usage.id,
       label: usage.label,
@@ -100,6 +101,7 @@ describe("Alibaba Token Plan", () => {
     });
 
     const usage = await Effect.runPromise(effect);
+
     expect(usage.label).toBe("Solo");
     expect(usage.windows).toHaveLength(1);
     expect(usage.windows[0]).toMatchObject({
@@ -123,6 +125,7 @@ describe("Alibaba Token Plan", () => {
       );
 
       const usage = await Effect.runPromise(effect);
+
       expect(usage.windows[0]?.resetsAt).toBeNull();
     }
   );
@@ -140,6 +143,7 @@ describe("Alibaba Token Plan", () => {
     '{"per5HourPercentage":1e400}',
   ])("rejects missing or invalid quota: %s", async (payload) => {
     const result = await Effect.runPromiseExit(run(payload).effect);
+
     expect(Exit.isFailure(result)).toBeTruthy();
     expect(JSON.stringify(result)).toContain("ProviderResponseDecodeError");
   });
@@ -160,6 +164,7 @@ describe("Alibaba Token Plan", () => {
         }),
       ].map(async (error) => {
         const result = await Effect.runPromiseExit(run(error).effect);
+
         expect(Exit.isFailure(result)).toBeTruthy();
         expect(JSON.stringify(result)).toContain(error._tag);
       })
@@ -195,6 +200,7 @@ describe("Alibaba Token Plan", () => {
     );
 
     const usage = await Effect.runPromise(effect);
+
     expect(usage.id).toBe("alibaba-token-plan");
     expect(calls).toHaveLength(2);
   });

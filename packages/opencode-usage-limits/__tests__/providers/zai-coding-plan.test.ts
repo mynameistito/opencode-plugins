@@ -94,6 +94,7 @@ describe("ZAI provider", () => {
     );
 
     const [request] = fetchMock.mock.calls;
+
     expect({
       init: request?.[1],
       url: request?.[0],
@@ -311,6 +312,7 @@ describe("ZAI provider", () => {
     );
 
     installFetchMock(Response.json({ data: {} }));
+
     await expect(
       fetchZaiCodingPlanUsage({ apiKey: "key" }, {}, 1000)
     ).rejects.toThrow("invalid ZAI usage");
@@ -361,6 +363,7 @@ describe("ZAI provider", () => {
     );
 
     const usage = await fetchZaiCodingPlanUsage({ apiKey: "key" }, {}, 1000);
+
     expect(usage.windows[0]?.quota._tag).toBe("Percentage");
   });
 });

@@ -73,8 +73,8 @@ const parseAuthStatus = (raw: string): boolean => {
       server_verified:
         !isJsonBoolean(parsed.server_verified) || parsed.server_verified,
     };
-  } catch {
-    throw new Error("Failed to parse qwencloud auth status");
+  } catch (error) {
+    throw new Error("Failed to parse qwencloud auth status", { cause: error });
   }
 
   return data.authenticated === true && data.server_verified !== false;
@@ -134,8 +134,10 @@ const parseTokenPlan = (raw: string): QwenTokenPlan => {
           }
         : undefined,
     };
-  } catch {
-    throw new Error("Failed to parse qwencloud usage response");
+  } catch (error) {
+    throw new Error("Failed to parse qwencloud usage response", {
+      cause: error,
+    });
   }
 
   const tp = data.token_plan;

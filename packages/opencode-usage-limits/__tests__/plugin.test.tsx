@@ -277,6 +277,7 @@ describe("usage-limits TUI lifecycle", () => {
     await delay(0);
 
     const sidebar = await renderSlot(registered, "sidebar.content");
+
     expect(sidebar).toContain("Codex Work cached");
     expect(sidebar).toContain("provider request failed");
     await expect(
@@ -313,8 +314,10 @@ describe("usage-limits TUI lifecycle", () => {
     const registered = await initialize(harness);
 
     expect(harness.fetches).toStrictEqual(["codex"]);
+
     const sidebar = await renderSlot(registered, "sidebar.content");
     const footer = await renderSlot(registered, "prompt.footer.status");
+
     expect(sidebar).toMatch(/Codex[\s\S]*42% used/u);
     expect(sidebar).not.toContain("[█████░░░░░░░]");
     expect(footer).toContain("42%");
@@ -328,6 +331,7 @@ describe("usage-limits TUI lifecycle", () => {
       const registered = await initialize(harness);
 
       const rendered = await renderSlot(registered, slot);
+
       expect(rendered).toContain(text);
       expect(rendered).not.toContain(
         slot === "sidebar.content" ? "[█████░░░░░░░]" : "[████░░░░░░░░]"

@@ -148,6 +148,7 @@ describe("usage coordinator", () => {
       await yieldToEventLoop();
 
       expect(snapshots[0]?.diagnostics[0]?.kind).toBe(kind);
+
       await Effect.runPromise(Fiber.interrupt(fiber));
     }
   );
@@ -178,6 +179,7 @@ describe("usage coordinator", () => {
       { errorKind: "missing_credentials", status: "error" },
       { errorKind: "missing_credentials", status: "error" },
     ]);
+
     await Effect.runPromise(Fiber.interrupt(fiber));
   });
 
@@ -199,6 +201,7 @@ describe("usage coordinator", () => {
     );
 
     await yieldToEventLoop();
+
     expect(harness.snapshots[0]).toStrictEqual(["loading", "loading"]);
     expect(gates.size).toBe(2);
 
@@ -210,7 +213,9 @@ describe("usage coordinator", () => {
 
     await Effect.runPromise(Deferred.succeed(codexGate, true));
     await yieldToEventLoop();
+
     expect(harness.snapshots).toHaveLength(1);
+
     const zaiGate = gates.get("zai");
 
     if (!zaiGate) {
@@ -219,7 +224,9 @@ describe("usage coordinator", () => {
 
     await Effect.runPromise(Deferred.succeed(zaiGate, true));
     await yieldToEventLoop();
+
     expect(harness.snapshots[1]).toStrictEqual(["ready", "ready"]);
+
     await Effect.runPromise(Fiber.interrupt(fiber));
   });
 
@@ -289,11 +296,14 @@ describe("usage coordinator", () => {
 
     await yieldToEventLoop();
     await yieldToEventLoop();
+
     expect(snapshots[1]?.states).toMatchObject([
       { stale: false, status: "ready" },
       { stale: false, status: "ready" },
     ]);
+
     const completedAt = snapshots[1]?.lastRefreshAt;
+
     expect(completedAt).toBe(refreshTimes[1]);
 
     const [firstSleep] = harness.sleeps;
@@ -333,7 +343,9 @@ describe("usage coordinator", () => {
       )
     );
     await yieldToEventLoop();
+
     expect(snapshots[3]?.lastRefreshAt).toBe(refreshTimes[3]);
+
     await Effect.runPromise(Fiber.interrupt(fiber));
   });
 
@@ -372,8 +384,10 @@ describe("usage coordinator", () => {
 
     await yieldToEventLoop();
     await yieldToEventLoop();
+
     expect(snapshots[1]?.states).toMatchObject([{ status: "error" }]);
     expect(snapshots[1]?.showErrors).toBeFalsy();
+
     const [firstSleep] = harness.sleeps;
 
     if (!firstSleep) {
@@ -385,6 +399,7 @@ describe("usage coordinator", () => {
 
     expect(snapshots[2]?.states).toMatchObject([{ status: "loading" }]);
     expect(snapshots[2]?.showErrors).toBeFalsy();
+
     await Effect.runPromise(Fiber.interrupt(fiber));
   });
 
@@ -454,6 +469,7 @@ describe("usage coordinator", () => {
       showErrors: false,
       state: { previous: { id: "codex" }, status: "error" },
     });
+
     await Effect.runPromise(Fiber.interrupt(fiber));
   });
 
@@ -522,6 +538,7 @@ describe("usage coordinator", () => {
     expect(
       snapshots[2]?.states.map((state) => [state.id, state.status])
     ).toStrictEqual([["zai", "ready"]]);
+
     const [secondSleep] = harness.sleeps.slice(1);
 
     if (!secondSleep) {
@@ -543,6 +560,7 @@ describe("usage coordinator", () => {
       { id: "zai", status: "ready" },
     ]);
     expect(snapshots[5]?.states[0]).not.toHaveProperty("previous");
+
     await Effect.runPromise(Fiber.interrupt(fiber));
   });
 
@@ -558,10 +576,13 @@ describe("usage coordinator", () => {
     );
 
     await yieldToEventLoop();
+
     expect(harness.snapshots).toStrictEqual([["loading", "loading"]]);
+
     await Effect.runPromise(Fiber.interrupt(fiber));
     await Effect.runPromise(Deferred.succeed(gate, true));
     await yieldToEventLoop();
+
     expect(harness.snapshots).toHaveLength(1);
   });
 
@@ -579,8 +600,10 @@ describe("usage coordinator", () => {
     );
 
     await yieldToEventLoop();
+
     expect(harness.fetches).toStrictEqual(["zai"]);
     expect(harness.snapshots[0]).toStrictEqual(["loading"]);
+
     await Effect.runPromise(Fiber.interrupt(fiber));
   });
 
@@ -608,7 +631,9 @@ describe("usage coordinator", () => {
     );
 
     await yieldToEventLoop();
+
     expect(harness.snapshots[1]).toStrictEqual(["error"]);
+
     const [firstSleep] = harness.sleeps;
 
     if (!firstSleep) {
@@ -617,7 +642,9 @@ describe("usage coordinator", () => {
 
     await Effect.runPromise(Deferred.succeed(firstSleep, true));
     await yieldToEventLoop();
+
     expect(harness.snapshots.at(-1)).toStrictEqual(["ready"]);
+
     await Effect.runPromise(Fiber.interrupt(fiber));
   });
 
@@ -645,7 +672,9 @@ describe("usage coordinator", () => {
     );
 
     await yieldToEventLoop();
+
     expect(harness.snapshots).toStrictEqual([["ready"]]);
+
     const [firstSleep] = harness.sleeps;
 
     if (!firstSleep) {
@@ -654,7 +683,9 @@ describe("usage coordinator", () => {
 
     await Effect.runPromise(Deferred.succeed(firstSleep, true));
     await yieldToEventLoop();
+
     expect(harness.snapshots.at(-1)).toStrictEqual(["ready"]);
+
     await Effect.runPromise(Fiber.interrupt(fiber));
   });
 
@@ -684,7 +715,9 @@ describe("usage coordinator", () => {
     );
 
     await yieldToEventLoop();
+
     expect(harness.snapshots.at(-1)).toStrictEqual([]);
+
     const [firstSleep] = harness.sleeps;
 
     if (!firstSleep) {
@@ -693,7 +726,9 @@ describe("usage coordinator", () => {
 
     await Effect.runPromise(Deferred.succeed(firstSleep, true));
     await yieldToEventLoop();
+
     expect(harness.snapshots.at(-1)).toStrictEqual(["ready"]);
+
     await Effect.runPromise(Fiber.interrupt(fiber));
   });
 
@@ -717,6 +752,7 @@ describe("usage coordinator", () => {
 
     await yieldToEventLoop();
     await Effect.runPromise(Fiber.interrupt(fiber));
+
     expect(snapshots.at(-1)?.states).toHaveLength(2);
     expect(snapshots.at(-1)?.diagnostics).toStrictEqual([]);
   });
@@ -741,11 +777,13 @@ describe("usage coordinator", () => {
     );
 
     await yieldToEventLoop();
+
     expect(snapshots.at(-1)?.diagnostics).toStrictEqual([
       { kind: "auth-read", message: "OpenCode auth could not be read" },
     ]);
     expect(snapshots.at(-1)?.states).toMatchObject([{ status: "ready" }]);
     expect(harness.auths).toStrictEqual([{}]);
+
     await Effect.runPromise(Fiber.interrupt(fiber));
   });
 });

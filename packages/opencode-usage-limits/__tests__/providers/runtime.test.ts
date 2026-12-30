@@ -194,6 +194,7 @@ describe("provider runtime services", () => {
     );
 
     const cause = Exit.isFailure(result) ? result.cause : undefined;
+
     expect(Exit.isFailure(result)).toBeTruthy();
     expect(cause).toBeDefined();
   });
@@ -493,6 +494,7 @@ describe("provider runtime services", () => {
     expect(serializedCause).toContain('"exitCode":2');
 
     const accepted = await executeCommandExit(args, new Set([2]));
+
     expect(accepted).toStrictEqual(Exit.succeed("status"));
   });
 
@@ -556,6 +558,7 @@ describe("provider runtime services", () => {
     const before = await stat(file);
     await delay(100);
     const after = await stat(file);
+
     expect(after.mtimeMs).toBe(before.mtimeMs);
   });
 
@@ -577,6 +580,7 @@ describe("provider runtime services", () => {
     );
 
     const cause = Exit.isFailure(result) ? result.cause : undefined;
+
     expect(Exit.isFailure(result)).toBeTruthy();
     expect(cause).toBeDefined();
   });

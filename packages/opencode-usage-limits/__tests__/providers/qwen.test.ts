@@ -78,6 +78,7 @@ const expectFailure = <ErrorTag extends string>(
   }
 
   const serialized = JSON.stringify(exit.cause);
+
   expect(serialized).toContain(`"_tag":"${tag}"`);
 
   return serialized;
@@ -145,7 +146,9 @@ describe("Qwen provider", () => {
     const exit = await fetchUsageExit(runtime);
 
     expect(calls[0]?.acceptedExitCodes).toStrictEqual(new Set([2]));
+
     const serialized = expectFailure(exit, "MissingProviderCredentialsError");
+
     expect(serialized).toContain('"operation":"run-command"');
     expect(serialized).toContain('"providerID":"qwen"');
   });
@@ -162,6 +165,7 @@ describe("Qwen provider", () => {
       const exit = await fetchUsageExit(runtime);
 
       const serialized = expectFailure(exit, "ProviderResponseDecodeError");
+
       expect(serialized).toContain(`"cause":"${cause}"`);
       expect(serialized).toContain('"operation":"decode-response"');
       expect(serialized).toContain('"providerID":"qwen"');
@@ -177,6 +181,7 @@ describe("Qwen provider", () => {
     const exit = await fetchUsageExit(runtime);
 
     const serialized = expectFailure(exit, "ProviderResponseDecodeError");
+
     expect(serialized).toContain('"cause":"schema"');
   });
 
@@ -194,6 +199,7 @@ describe("Qwen provider", () => {
     const exit = await fetchUsageExit(runtime);
 
     const serialized = expectFailure(exit, "ProviderResponseDecodeError");
+
     expect(serialized).toContain('"operation":"decode-response"');
     expect(serialized).toContain(`"cause":"${cause}"`);
   });
@@ -254,6 +260,7 @@ describe("Qwen provider", () => {
     const exit = await fetchUsageExit(runtime);
 
     const serialized = expectFailure(exit, tag);
+
     expect(serialized).toContain('"operation":"run-command"');
     expect(serialized).toContain('"providerID":"qwen"');
   });

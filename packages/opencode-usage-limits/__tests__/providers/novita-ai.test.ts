@@ -197,6 +197,7 @@ describe("Novita AI provider", () => {
         {},
         1000
       );
+
       expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({
         headers: { Authorization: "Bearer file-key" },
       });
@@ -211,6 +212,7 @@ describe("Novita AI provider", () => {
       {},
       1000
     );
+
     expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({
       headers: { Authorization: "Bearer environment-key" },
     });
@@ -227,6 +229,7 @@ describe("Novita AI provider", () => {
     try {
       const fetchMock = installFetchMock(response("10000"));
       await fetchNovitaAiBalanceUsage({ authPath }, {}, 1000);
+
       expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({
         headers: { Authorization: "Bearer file-key" },
       });
@@ -248,6 +251,7 @@ describe("Novita AI provider", () => {
         {},
         1000
       );
+
       expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({
         headers: { Authorization: "Bearer config-key" },
       });

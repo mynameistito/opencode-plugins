@@ -109,6 +109,7 @@ describe("OpenRouter provider", () => {
   it("supports zero and fully consumed spending limits", async () => {
     installFetchMock(keyResponse({ limit: 100, limit_remaining: 100 }));
     const unused = await fetchOpenRouterUsage({ apiKey: "explicit" }, {}, 1000);
+
     expect(unused.windows[0]?.quota).toMatchObject({
       current: 0,
       usedPercent: 0,
@@ -116,6 +117,7 @@ describe("OpenRouter provider", () => {
 
     installFetchMock(keyResponse({ limit: 100, limit_remaining: 0 }));
     const spent = await fetchOpenRouterUsage({ apiKey: "explicit" }, {}, 1000);
+
     expect(spent.windows[0]?.quota).toMatchObject({
       current: 100,
       usedPercent: 100,
@@ -238,6 +240,7 @@ describe("OpenRouter provider", () => {
       { openrouter: { key: "opencode-key" } },
       1000
     );
+
     expect(fetchMock.mock.calls[0]).toMatchObject([
       "https://router.example.test/api/v1/key",
       { headers: { Authorization: "Bearer explicit-key" } },
@@ -277,10 +280,12 @@ describe("OpenRouter provider", () => {
       Response.json({ message: "unauthorized" }, { status: 401 })
     );
     const request = fetchOpenRouterUsage({ apiKey: "explicit" }, {}, 1000);
+
     await expect(request).rejects.toBeInstanceOf(ProviderTransportError);
     await expect(request).rejects.toThrow("provider credentials were rejected");
 
     installFetchMock(Response.json({ data: [] }));
+
     await expect(
       fetchOpenRouterUsage({ apiKey: "explicit" }, {}, 1000)
     ).rejects.toBeInstanceOf(ProviderResponseDecodeError);

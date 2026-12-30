@@ -93,16 +93,16 @@ const trustedReleaseBot = isTrustedReleaseBotPullRequest({
 let permission = "none";
 
 if (!trustedReleaseBot) {
-  try {
-    const result = await githubRequest(
-      `/repos/${githubRepository.owner}/${githubRepository.repo}/collaborators/${encodeURIComponent(username)}/permission`,
-      parsePermissionResponse
-    );
+  const result = await githubRequest(
+    `/repos/${githubRepository.owner}/${githubRepository.repo}/collaborators/${encodeURIComponent(username)}/permission`,
+    parsePermissionResponse
+  ).catch(() => null);
 
-    permission = result.permission ?? result.role_name ?? "none";
-  } catch {
+  if (!result) {
     throw new Error(`Could not verify ${username}'s repository access.`);
   }
+
+  permission = result.permission ?? result.role_name ?? "none";
 }
 
 const trusted =

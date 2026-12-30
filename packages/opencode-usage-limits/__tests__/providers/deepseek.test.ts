@@ -62,7 +62,9 @@ const rejectDeepSeekRequest = async (status: number): Promise<Error> => {
 const expectSafeProviderFailure = (error: Error, message: string): void => {
   expect(error.message).toBe(message);
   expect(String(error)).not.toContain(regressionApiKey);
+
   const serialized = JSON.stringify(error);
+
   expect(serialized).toBeDefined();
   expect(serialized).not.toContain(regressionApiKey);
 };
@@ -225,6 +227,7 @@ describe("DeepSeek provider", () => {
       expect(error.operation).toBe("fetch-usage");
       expect(error.providerID).toBe("deepseek");
       expect(error.status).toBe(status);
+
       expectSafeProviderFailure(error, message);
     }
   );
@@ -241,6 +244,7 @@ describe("DeepSeek provider", () => {
     expect(error.operation).toBe("fetch-usage");
     expect(error.providerID).toBe("deepseek");
     expect(error.retryAfterMs).toBeUndefined();
+
     expectSafeProviderFailure(error, "provider rate limit reached");
   });
 
@@ -316,6 +320,7 @@ describe("DeepSeek provider", () => {
       { deepseek: { key: "open-code-key" } },
       1000
     );
+
     expect(fetchMock.mock.calls[0]).toMatchObject([
       "https://deepseek.example.test/user/balance",
       { headers: { Authorization: "Bearer explicit-key" } },
