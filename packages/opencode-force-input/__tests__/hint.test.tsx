@@ -155,6 +155,7 @@ describe("hint options and colors", () => {
 
     const bareColor = RGBA.fromInts(9, 9, 9);
     const bare = resolveHintColors({ text: bareColor });
+
     expect([structured, previous, flat, bare]).toStrictEqual([
       {
         force: v2Theme.text.action.primary.base,
@@ -187,6 +188,7 @@ describe("hint rendering", () => {
     const { setup } = await mountHint({});
     mounted.push(setup);
     const frame = setup.captureCharFrame();
+
     expect(infoRow(setup)).toContain("⏎ send");
     expect(frame).not.toContain("steer");
   });
@@ -197,6 +199,7 @@ describe("hint rendering", () => {
 
     fire("session.execution.started");
     await setup.flush();
+
     expect(infoRow(setup)).toContain("steer");
     expect(infoRow(setup)).toContain("ctrl+⏎");
     expect(infoRow(setup)).toContain("interrupt & send");
@@ -212,10 +215,12 @@ describe("hint rendering", () => {
 
     fire("session.retry.scheduled");
     await setup.flush();
+
     expect(infoRow(setup)).toContain("steer");
 
     fire("session.execution.succeeded");
     await setup.flush();
+
     expect(infoRow(setup)).toContain("⏎ send");
     expect(setup.captureCharFrame()).not.toContain("steer");
   });
@@ -236,14 +241,17 @@ describe("hint rendering", () => {
   it("hides in shell mode, without a session, and when disabled", async () => {
     const shell = await mountHint({ mode: "shell" });
     mounted.push(shell.setup);
+
     expect(shell.setup.captureCharFrame()).not.toContain("send");
 
     const disabled = await mountHint({ enabled: false });
     mounted.push(disabled.setup);
+
     expect(disabled.setup.captureCharFrame()).not.toContain("send");
 
     const noSession = await mountHint({ sessionID: null });
     mounted.push(noSession.setup);
+
     expect(noSession.setup.captureCharFrame()).not.toContain("send");
   });
 });

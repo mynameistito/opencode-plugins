@@ -100,6 +100,7 @@ describe(UsageLimitsPanel, () => {
 
     try {
       await diagnosticSetup.flush();
+
       expect(diagnosticSetup.captureCharFrame()).toContain(
         "config unavailable"
       );
@@ -122,6 +123,7 @@ describe(UsageLimitsPanel, () => {
 
     try {
       await emptySetup.flush();
+
       expect(emptySetup.captureCharFrame()).not.toContain("Usage Limits");
     } finally {
       emptySetup.renderer.destroy();
@@ -462,6 +464,7 @@ describe(UsageLimitsPanel, () => {
 
     try {
       await setup.flush();
+
       expect(setup.captureCharFrame()).toContain("5h ?");
       expect(setup.captureCharFrame()).toContain("[░░░░░░░░]");
     } finally {
@@ -491,6 +494,7 @@ describe(UsageLimitsPanel, () => {
 
     try {
       await setup.flush();
+
       expect(setup.captureCharFrame()).toContain("5h");
       expect(setup.captureCharFrame()).toContain("42%");
     } finally {
@@ -517,6 +521,7 @@ describe(UsageLimitsPanel, () => {
     try {
       await setup.flush();
       const text = setup.captureCharFrame();
+
       expect(text).toContain("CNY balance ¥0.00 remaining");
       expect(text).not.toContain("%");
       expect(text).not.toContain("[");

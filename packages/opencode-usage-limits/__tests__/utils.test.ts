@@ -118,6 +118,7 @@ describe("utility helpers", () => {
 
     try {
       await writeFile(filePath, input, "utf-8");
+
       await expect(readJsonFile(filePath)).rejects.toBeInstanceOf(SyntaxError);
     } finally {
       await rm(directory, { force: true, recursive: true });

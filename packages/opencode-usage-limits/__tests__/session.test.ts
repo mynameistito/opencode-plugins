@@ -98,6 +98,7 @@ describe("session helpers", () => {
     ];
 
     const usage = usageForProvider(states, "openai");
+
     expect(Number(usage ? quotaUsedPercent(usage.quota) : null)).toBe(75);
   });
 
@@ -118,7 +119,9 @@ describe("session helpers", () => {
     ];
 
     expect(usageForProvider(states, "zai-coding-plan")?.label).toBe("5h");
+
     const usage = usageForProvider(states, "zai-coding-plan");
+
     expect(Number(usage ? quotaUsedPercent(usage.quota) : null)).toBe(88);
   });
 
@@ -139,7 +142,9 @@ describe("session helpers", () => {
     ];
 
     expect(usageForProvider(states, "minimax-coding-plan")?.label).toBe("5h");
+
     const usage = usageForProvider(states, "minimax-coding-plan");
+
     expect(Number(usage ? quotaUsedPercent(usage.quota) : null)).toBe(88);
   });
 

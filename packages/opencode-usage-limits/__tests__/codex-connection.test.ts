@@ -124,6 +124,7 @@ describe("Codex connection", () => {
     "keeps TUI-only installs working on %s",
     async (type) => {
       const call = vi.fn<() => Promise<never>>().mockRejectedValue({ type });
+
       await expect(
         Effect.runPromise(connectedUsage(call)(1000))
       ).resolves.toBeNull();
@@ -192,6 +193,7 @@ describe("Codex connection", () => {
         connectedUsage(call)
       ).pipe(Effect.provide(ProviderRuntimeLive))
     );
+
     expect(call).not.toHaveBeenCalled();
     expect(fetchMock).toHaveBeenCalledOnce();
   });

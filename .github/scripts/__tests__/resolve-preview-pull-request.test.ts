@@ -69,6 +69,7 @@ describe("documentation preview resolution", () => {
       .mockResolvedValueOnce(Response.json({ permission: "write" }));
 
     await run();
+
     expect(request.mock.calls[0]?.[0]).toMatch(/\/pulls\/42$/u);
     await expect(readFile(output, "utf-8")).resolves.toBe(
       "docs_changed=true\npull_request_number=42\ntrusted=true\n"
@@ -90,6 +91,7 @@ describe("documentation preview resolution", () => {
       .mockResolvedValueOnce(Response.json({ permission: "read" }));
 
     await run();
+
     expect(request.mock.calls[0]?.[0]).toContain("head=author%3Afeature");
     await expect(readFile(output, "utf-8")).resolves.toBe(
       "docs_changed=true\npull_request_number=77\ntrusted=false\n"

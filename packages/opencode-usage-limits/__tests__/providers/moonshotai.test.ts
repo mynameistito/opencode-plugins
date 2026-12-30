@@ -151,6 +151,7 @@ describe("Moonshot/Kimi API balance providers", () => {
       },
       1000
     );
+
     expect(globalMock.mock.calls[0]?.[1]).toMatchObject({
       headers: { Authorization: "Bearer global-key" },
     });
@@ -164,6 +165,7 @@ describe("Moonshot/Kimi API balance providers", () => {
       },
       1000
     );
+
     expect(chinaMock.mock.calls[0]).toMatchObject([
       "https://api.moonshot.cn/v1/users/me/balance",
       { headers: { Authorization: "Bearer china-key" } },
@@ -187,12 +189,14 @@ describe("Moonshot/Kimi API balance providers", () => {
     try {
       const globalMock = installFetchMock(response(1));
       await fetchMoonshotAiBalanceUsage({ authPath }, {}, 1000);
+
       expect(globalMock.mock.calls[0]?.[1]).toMatchObject({
         headers: { Authorization: "Bearer auth-file-global" },
       });
 
       const chinaMock = installFetchMock(response(2));
       await fetchMoonshotAiCnBalanceUsage({ authPath }, {}, 1000);
+
       expect(chinaMock.mock.calls[0]?.[1]).toMatchObject({
         headers: { Authorization: "Bearer auth-file-china" },
       });
@@ -212,6 +216,7 @@ describe("Moonshot/Kimi API balance providers", () => {
     try {
       const fetchMock = installFetchMock(response(1));
       await fetchMoonshotAiBalanceUsage({ authPath }, {}, 1000);
+
       expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({
         headers: { Authorization: "Bearer direct-file-key" },
       });
@@ -233,6 +238,7 @@ describe("Moonshot/Kimi API balance providers", () => {
         {},
         1000
       );
+
       expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({
         headers: { Authorization: "Bearer explicit-fallback" },
       });
@@ -280,6 +286,7 @@ describe("Moonshot/Kimi API balance providers", () => {
 
       const fetchMock = installFetchMock(response(1));
       await fetchBalance({ apiKey: "explicit-key", baseUrl }, auth, 1000);
+
       expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({
         headers: { Authorization: "Bearer explicit-key" },
       });

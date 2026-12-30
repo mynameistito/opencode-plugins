@@ -54,7 +54,7 @@ export const PROVIDER_REGISTRY = PROVIDER_MANIFEST;
  * @returns `true` and narrows `value` when a provider is registered.
  */
 export const isProviderID = (value: string): value is ProviderID =>
-  PROVIDER_ORDER.some((id) => id === value);
+  Object.hasOwn(PROVIDER_REGISTRY, value);
 
 /** Provider definitions projected in sidebar display order. */
 export const PROVIDERS = Object.values(PROVIDER_MANIFEST).toSorted(
@@ -80,7 +80,7 @@ export const pluginProviderForOpenCode = (
   openCodeID: string
 ): ProviderID | null => {
   for (const provider of PROVIDERS) {
-    if (provider.openCodeProviderIDs.some((id) => id === openCodeID)) {
+    if (provider.openCodeProviderIDs.includes(openCodeID)) {
       return provider.id;
     }
   }
